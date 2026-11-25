@@ -1,3 +1,5 @@
+package model;
+
 public abstract class Beverage{
 
     private final String name;

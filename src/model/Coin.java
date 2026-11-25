@@ -1,3 +1,5 @@
+package model;
+
 public class Coin {
     private int balance = 0;
 
