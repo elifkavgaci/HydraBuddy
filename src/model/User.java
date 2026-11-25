@@ -7,6 +7,7 @@ public class User {
     private Profile userProfile;
     private Test myTest;
     private Coin myCoins;
+    private Calendar calendar;
 
     public User(String username, String email, String passwordHash){
         this.username = username;
@@ -14,7 +15,8 @@ public class User {
         this.passwordHash = passwordHash;
         userProfile = new Profile();
         myTest = new Test();
-        myCoins = new Coin();
+        myCoins = new Coin(0);
+        this.calendar = null;
     }
 
     public String getUsername() {
@@ -47,6 +49,10 @@ public class User {
 
     public void changePassword(){
         //after taking the new password call setpasswordhash to save
+    }
+
+    public Calendar getCalendar(){
+        return calendar;
     }
 
     
