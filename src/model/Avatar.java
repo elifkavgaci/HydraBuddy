@@ -3,11 +3,11 @@ package model;
 import java.util.ArrayList;
 
 public class Avatar extends Item {
-    ArrayList<Accessory> equippedAccessory;
+    private ArrayList<Accessory> equippedAccessory;
 
     public Avatar(String name, String image, int price, ArrayList<Accessory> equippedAccessory){
         super(name, image, price);
-        this.equippedAccessory = new ArrayList<>();
+        this.equippedAccessory = (equippedAccessory != null) ? equippedAccessory : new ArrayList<>();
     }
     
     public ArrayList<Accessory> getEquippedAccessory() {
