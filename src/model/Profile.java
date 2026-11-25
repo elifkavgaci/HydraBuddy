@@ -9,7 +9,6 @@ public class Profile {
     private ArrayList<Badge> badges;
     private ArrayList<Friend> friends;
     private ArrayList<Comment> comments;
-    private Coin coin;
 
     public Profile(){
         this.selectedAvatar = null;
@@ -17,7 +16,6 @@ public class Profile {
         this.badges = new ArrayList<>();
         this.friends = new ArrayList<>();
         this.comments = new ArrayList<>();
-        this.coin = null;
     }
 
     public Avatar getSelectedAvatar(){
@@ -29,15 +27,21 @@ public class Profile {
     }
 
     public void addFriend(Friend friend){
-        friends.add(friend);
+        if (friend != null && !friends.contains(friend)) {
+            friends.add(friend);
+        }
     }
 
     public void addBadge(Badge badge){
-        badges.add(badge);
+        if (badge != null && !badges.contains(badge)) {
+            badges.add(badge);
+        }
     }
 
     public void addItem(Item item){
-        ownedItems.add(item);
+        if (item != null && !ownedItems.contains(item)) {
+            ownedItems.add(item);
+        }
     }
 
     public void addComment(Comment comment){
