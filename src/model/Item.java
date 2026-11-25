@@ -23,4 +23,11 @@ public abstract class Item {
     return price;
    }
 
+   @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Item item = (Item) o;
+        return name != null && name.equalsIgnoreCase(item.name);
+    }
 }
