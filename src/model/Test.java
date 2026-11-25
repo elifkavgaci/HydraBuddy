@@ -1,3 +1,5 @@
+package model;
+
 public class Test {
     private int age;
     private double height;
