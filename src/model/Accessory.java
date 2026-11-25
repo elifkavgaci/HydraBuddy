@@ -1,3 +1,5 @@
+package model;
+
 public class Accessory extends Item {
     String category;
 

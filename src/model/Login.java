@@ -1,3 +1,5 @@
+package model;
+
 public class Login {
     private DatabaseManager databaseManager;
 
