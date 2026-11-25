@@ -25,7 +25,7 @@ public class Friend {
         return dateAdded;
     }
 
-    public String getUsername(User user){
+    public String getUsername(){
         return user.getUsername();
     }
 
