@@ -13,6 +13,12 @@ public class Comment {
         time = LocalDateTime.now();
     }
 
+    public Comment(User sender, String message, LocalDateTime time) {
+        this.sender = sender;
+        this.message = message;
+        this.time = time;
+    }
+
     public User getSender(){
         return sender;
     }
