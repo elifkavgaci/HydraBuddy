@@ -19,4 +19,11 @@ public abstract class Beverage{
         return img;
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Beverage beverage = (Beverage) o;
+        return name.equalsIgnoreCase(beverage.name);
+    }
 }
