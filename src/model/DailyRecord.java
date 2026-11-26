@@ -18,12 +18,15 @@ public class DailyRecord {
         drinks.add(record);
     }
 
-    public int getTotalIntake(Beverage beverage){
+    public int getTotalIntake(Beverage beverage) {
+        if (beverage == null) {
+            return 0;
+        }
+
         int total = 0;
-        for(int i = 0; i < drinks.size(); i++){
-            if(drinks.get(i).getBeverage().equals(beverage)){//CHECK ARE THEY SAME OBJECT
-                total += drinks.get(i).getAmountMl();
-                return total;
+        for (DrinkRecord record : drinks) {
+            if (record.getBeverage().equals(beverage)) {
+                total += record.getAmountMl();
             }
         }
         return total;
@@ -35,5 +38,13 @@ public class DailyRecord {
 
     public LocalDate getDate(){
         return date;
+    }
+    
+    public void setGoalCompleted(boolean goalCompleted) {
+        this.goalCompleted = goalCompleted;
+    }
+
+    public ArrayList<DrinkRecord> getDrinks() {
+        return drinks;
     }
 }
