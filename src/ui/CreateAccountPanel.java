@@ -1,0 +1,147 @@
+package ui;
+
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import javax.swing.*;
+
+
+public class CreateAccountPanel extends JPanel {
+    private JTextField emailField;
+    private JTextField usernameField;
+    private JTextField passwordField;
+    private JTextField confirmPassworField;
+    private JButton createButton;
+
+    private JTextField codeVerify;
+    private JButton verifyButton;
+
+    private Image background;
+    private ImageIcon createIcon;
+    private ImageIcon verifyIcon;
+
+    private JPanel createAccPanel;
+    private JPanel verifyPanel;
+
+    public CreateAccountPanel(){
+        //first assign the images
+        createIcon = new ImageIcon("src/ui/images/createaccount.png");
+        verifyIcon = new ImageIcon("src/ui/images/verify.png");
+
+        this.setLayout(null);
+        this.setPreferredSize(new Dimension(createIcon.getIconWidth(), createIcon.getIconHeight()));;
+        createAccPanel = new JPanel(null);
+        background = createIcon.getImage();
+        createAccPanel.setOpaque(false);
+        createAccPanel.setBounds(0,0,createIcon.getIconWidth(), createIcon.getIconHeight());
+        
+        verifyPanel = new JPanel(null);
+        verifyPanel.setOpaque(false);
+        verifyPanel.setBounds(0,0,verifyIcon.getIconWidth(), verifyIcon.getIconHeight());
+        
+
+        //save
+        emailField = new PlaceHolderTextField("Email address");
+        usernameField = new PlaceHolderTextField("Username");
+        passwordField = new PlaceHolderTextField("Password");
+        confirmPassworField = new PlaceHolderTextField("Password(Again)");
+        createButton = new JButton("CREATE");
+
+        createButton.setFont(new Font("Baloo Bhai",Font.BOLD, 15));
+        createButton.setOpaque(true);
+        createButton.setContentAreaFilled(true);
+        createButton.setBorderPainted(false);
+        createButton.setBackground(new Color(36,131,255));
+        createButton.setForeground(Color.white);
+
+        //placing the textfields to the panel
+        emailField.setBounds(380,185,550,52);
+        usernameField.setBounds(380, 270, 550, 52);
+        passwordField.setBounds(380,360,550,52);
+        confirmPassworField.setBounds(380,456,550, 52);
+        createButton.setBounds(739,524,124,50);
+        
+
+        createAccPanel.add(emailField);
+        createAccPanel.add(usernameField);
+        createAccPanel.add(passwordField);
+        createAccPanel.add(confirmPassworField);
+        createAccPanel.add(createButton);
+
+
+        //second screen: email verifying
+        codeVerify = new PlaceHolderTextField("     __  __  __  __ ");
+        verifyButton = new JButton("ENTER");
+
+        verifyButton.setFont(new Font("Baloo Bhai",Font.BOLD, 19));
+        verifyButton.setOpaque(true);
+        verifyButton.setContentAreaFilled(true);
+        verifyButton.setBorderPainted(false);
+        verifyButton.setBackground(new Color(36,131,255));
+        verifyButton.setForeground(Color.white);
+
+        codeVerify.setBounds(500,320,360,75);
+        verifyButton.setBounds(610,410,150,55);
+        verifyPanel.add(codeVerify);
+        verifyPanel.add(verifyButton);
+
+        this.add(createAccPanel);
+        this.add(verifyPanel);
+
+
+        createAccPanel.setVisible(true);
+        verifyPanel.setVisible(false);
+
+        createButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                String email = emailField.getText().trim();
+                String username = usernameField.getText().trim();
+                String password = passwordField.getText().trim();
+                String password_again = confirmPassworField.getText().trim();
+
+                if(email.isBlank() || username.isBlank() || password.isBlank()|| password_again.isBlank()){
+                    JOptionPane.showMessageDialog(CreateAccountPanel.this, "Please fill all the fields!");
+                    return;
+                }
+
+                if(!password.equals(password_again)){
+                    JOptionPane.showMessageDialog(CreateAccountPanel.this, "Passwords dont match!");
+                    return;
+                }
+
+                //TODOS!!: also check if this email is already registered or the username is already in use. if not send 4 
+                // digit code to the email. DONT CREATE NEW USER YET
+
+                createAccPanel.setVisible(false);
+                verifyPanel.setVisible(true);
+                background = verifyIcon.getImage();
+                repaint();
+
+            }
+        });
+
+        verifyButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+               String code = codeVerify.getText().trim();
+               if(code.equals("todo")){//TODO: IF CODE AND THE ONE USER ENTERED DOESNT MATCH
+                JOptionPane.showMessageDialog(CreateAccountPanel.this, "Incorrect code");
+                return;
+               }
+
+               //todo: create new user and add them to database.
+               //mainFrame.showPanel(test)
+            }
+        });
+
+
+    }
+
+    @Override
+    protected void paintComponent(Graphics g){
+        super.paintComponent(g);
+        g.drawImage(background, 0, 0, getWidth(), getHeight(), this);
+    }
+
+}

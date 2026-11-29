@@ -1,8 +1,8 @@
 package ui;
 
-import model.User;
-import javax.swing.*;
 import java.awt.*;
+import javax.swing.*;
+import model.User;
 
 public class MainFrame extends JFrame {
     private CardLayout cardLayout;
