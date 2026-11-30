@@ -17,8 +17,8 @@ public class Leaderboard {
         Collections.sort(this.rankedUsers, new Comparator<User>() {
             @Override
             public int compare(User u1, User u2){
-                int streak1 = (u1.getCalendar() != null) ? u1.getCalendar().getCurrentStreak() : 0;
-                int streak2 = (u2.getCalendar() != null) ? u2.getCalendar().getCurrentStreak() : 0;
+                int streak1 = (u1.getCalendar() != null) ? u1.getCalendar().getLocalStreak() : 0;
+                int streak2 = (u2.getCalendar() != null) ? u2.getCalendar().getLocalStreak() : 0;
 
                 return Integer.compare(streak2, streak1);
             }
