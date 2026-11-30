@@ -4,11 +4,11 @@ public class Test {
     private int age;
     private double height;
     private double weight;
-    private String activitylevel;
+    private int activitylevel;
 
     public Test(){};
 
-    public Test(int age, double height, double weight, String act) {
+    public Test(int age, double height, double weight, int act) {
         this.age = age;
         this.height = height;
         this.weight = weight;
@@ -22,27 +22,27 @@ public class Test {
 
         double baseGoal = weight * 35.0;
 
-        if (activitylevel != null) {
-            switch (activitylevel.trim().toLowerCase()) {
-                case "mostly sitting":
+        
+            switch (activitylevel) {
+                case 1:
                     baseGoal += 0;
                     break;
-                case "lightly active":
+                case 2:
                     baseGoal += 250;
                     break;
-                case "fairly active":
+                case 3:
                     baseGoal += 500;
                     break;
-                case "very active":
+                case 4:
                     baseGoal += 750;
                     break;
             }
-        }
+        
 
         return (int) (Math.round(baseGoal / 50.0) * 50);
     }
 
-    public void updateMyAnswers(int age, double height, double weight, String act){
+    public void updateMyAnswers(int age, double height, double weight, int act){
         this.age = age;
         this.height = height;
         this.weight = weight;
@@ -61,7 +61,7 @@ public class Test {
         return weight;
     }
 
-    public String getActivityLevel() {
+    public int getActivityLevel() {
         return activitylevel;
     }
 }

@@ -1,6 +1,6 @@
 import database.DatabaseManager;
-import ui.MainFrame;
 import javax.swing.SwingUtilities;
+import ui.MainFrame;
 
 public class Main {
     public static void main(String[] args) {
