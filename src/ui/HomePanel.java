@@ -1,4 +1,4 @@
-<package ui;
+package ui;
 
 import model.DrinkGoal;
 import model.DrinkRecord;
@@ -6,6 +6,7 @@ import model.Beverage;
 import model.Coffee;
 import model.Tea;
 import model.Other;
+import database.DatabaseManager;
 import database.DatabaseManagerHome;
 
 import java.awt.*;
@@ -24,8 +25,8 @@ import java.util.Set;
 
 public class HomePanel extends JPanel{
     private record Dashboard(List<DrinkGoal> goals, int selected, int total, int streak){}
-    private final int userId;
-    private final DatabaseManagerHome databaseManagerHome;
+    private final String username;
+    private DatabaseManagerHome databaseManagerHome = new DatabaseManagerHome(DatabaseManager::getConnection);
     private final ImageIcon backgroundImage = loadIcon("/hydrabuddyBackground.jpg");
     private final JLabel image = new JLabel("", SwingConstants.CENTER);
     private final JLabel beverageName = new JLabel("Water");
@@ -44,9 +45,9 @@ public class HomePanel extends JPanel{
     private int waterStreak;
     private boolean busy;
 
-    public HomePanel(int userId, DatabaseManagerHome databaseManagerHome){
+    public HomePanel(String username, DatabaseManagerHome databaseManagerHome){
         super(new BorderLayout());
-        this.userId = userId;
+        this.username = username;
         this.databaseManagerHome = databaseManagerHome;
         
         add(createGoalPanel(), BorderLayout.NORTH);
@@ -71,8 +72,8 @@ public class HomePanel extends JPanel{
         position.gridx = 0;
         position.gridy = 0;
 
-        title.setFont(Theme.TITLE);
-        title.setForeground(Theme.TEXT);
+        title.setFont(Theme.regular(24f));
+        title.setForeground(Theme.TEXT_PRIMARY);
         panel.add(title, position);
 
         position.gridy = 1;
@@ -155,7 +156,7 @@ public class HomePanel extends JPanel{
         actions.add(addLimit);
 
         status.setHorizontalAlignment(SwingConstants.CENTER);
-        status.setForeground(Theme.TEXT);
+        status.setForeground(Theme.TEXT_PRIMARY);
 
         panel.add(actions, BorderLayout.CENTER);
         panel.add(status, BorderLayout.SOUTH);
@@ -206,7 +207,7 @@ public class HomePanel extends JPanel{
                 setPreferredSize(new Dimension(92, 92));
             } else {
                 setFont(new Font(Font.SANS_SERIF, Font.BOLD, 12));
-                setForeground(Theme.TEXT);
+                setForeground(Theme.TEXT_PRIMARY);
                 setPreferredSize(new Dimension(146, 44));
             }
         }
@@ -259,7 +260,7 @@ public class HomePanel extends JPanel{
     }
 
     private Dashboard loadDashboard(String name) throws SQLException {
-        List<DrinkGoal> loaded = databaseManagerHome.getDrinkGoals(userId);
+        List<DrinkGoal> loaded = databaseManagerHome.getDrinkGoals(username);
         //Finds the goal from database
         DrinkGoal water = loaded.stream().filter(goal -> "Water".equals(goal.getBeverage().getName())).findFirst().orElseThrow(() -> new IllegalStateException("No water goal exists. Complete onboarding first."));
         int index = loaded.indexOf(water);
@@ -272,8 +273,8 @@ public class HomePanel extends JPanel{
         }
         //Gets the selected drink's total amount
         LocalDate today = LocalDate.now();
-        int total = databaseManagerHome.getDailyTotalMl(userId, today, loaded.get(index).getBeverage());
-        return new Dashboard(loaded, index, total, databaseManagerHome.getWaterStreak(userId, today, water.getTargetMl()));
+        int total = databaseManagerHome.getDailyTotalMl(username, today, loaded.get(index).getBeverage());
+        return new Dashboard(loaded, index, total, databaseManagerHome.getWaterStreak(username, today, water.getTargetMl()));
     }
 
     private void showDashboard(Dashboard dashboard) {
@@ -286,7 +287,7 @@ public class HomePanel extends JPanel{
     private void select(int offset) {
         int index = Math.floorMod(selected + offset, goals.size());
         Beverage beverage = goals.get(index).getBeverage();
-        run(() -> databaseManagerHome.getDailyTotalMl(userId, LocalDate.now(), beverage), total -> {
+        run(() -> databaseManagerHome.getDailyTotalMl(username, LocalDate.now(), beverage), total -> {
             selected = index;
             render(total);
         }, "");
@@ -328,7 +329,7 @@ public class HomePanel extends JPanel{
         Beverage beverage = goals.get(selected).getBeverage();
         DrinkRecord record = new DrinkRecord(beverage, amount, LocalDateTime.now());
         run(() -> {
-            databaseManagerHome.addDrinkRecord(userId, record);
+            databaseManagerHome.addDrinkRecord(username, record);
             return amount;
         }, saved -> run(() -> loadDashboard(beverage.getName()), this::showDashboard,
                 "Drink saved.", "Drink saved. Refresh to load the updated total."), "");
@@ -366,7 +367,7 @@ public class HomePanel extends JPanel{
         }
         DrinkGoal goal = new DrinkGoal(beverage, amount, true);
         run(() -> {
-            databaseManagerHome.saveDrinkGoal(userId, goal);
+            databaseManagerHome.saveDrinkGoal(username, goal);
             return goal;
         }, saved -> run(() -> loadDashboard(saved.getBeverage().getName()), this::showDashboard,
                 "Limit saved.", "Limit saved. Refresh to load the updated limit."), "");
@@ -526,7 +527,7 @@ public class HomePanel extends JPanel{
                 int targetMl = goal.getTargetMl();
 
                 run(
-                    () -> databaseManagerHome.getCompletedWaterDays(userId, month.atDay(1), targetMl),
+                    () -> databaseManagerHome.getCompletedWaterDays(username, month.atDay(1), targetMl),
 
                     completedDays -> showCalendarPopup(month, completedDays), "", "Could not load the calendar.");
 
@@ -536,6 +537,4 @@ public class HomePanel extends JPanel{
 
         JOptionPane.showMessageDialog(this, "Your water goal has not loaded yet.");
     }
-
-
 }

@@ -4,6 +4,9 @@ import java.awt.*;
 import javax.swing.*;
 import model.User;
 
+import database.*;
+
+
 public class MainFrame extends JFrame {
     private static CardLayout cardLayout;
     private static JPanel mainPanel;
@@ -35,6 +38,8 @@ public class MainFrame extends JFrame {
 
         TestPanel myTestPanel = new TestPanel();
         mainPanel.add(myTestPanel);
+
+        HomePanel myHomePanel = new HomePanel(currentUser.getUsername(), new DatabaseManagerHome(DatabaseManager::getConnection));
 
         mainPanel.add(createPlaceholder("Dashboard Screen"), DASHBOARD);
         mainPanel.add(createPlaceholder("Calendar Screen"), CALENDAR);
