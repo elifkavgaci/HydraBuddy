@@ -1,14 +1,13 @@
 package ui;
+import java.awt.*;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.util.ArrayList;
-
 import javax.swing.*;
 import model.Accessory;
 import model.Avatar;
 import model.Coin;
 import model.Item;
-import java.awt.*;
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
 
 public class ShopPanel extends JPanel {
     
@@ -238,42 +237,5 @@ public class ShopPanel extends JPanel {
 
         return button;
     }
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            JFrame frame = new JFrame("HydraBuddy - Shop Test");
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            frame.setSize(520, 620);
-            frame.setLocationRelativeTo(null);
-
-            Coin testCoins = new Coin(100);
-
-            Avatar cat = new Avatar("Chick", "resources/chick.png", 30, new ArrayList<>());
-            cat.setOwned(true);
-            Avatar dog = new Avatar("Dog", "resources/dog.png", 30, new ArrayList<>());
-            Avatar bunny = new Avatar("Cat", "resources/cat.png", 40, new ArrayList<>());
-
-            ArrayList<Avatar> avatars = new ArrayList<>();
-            avatars.add(cat);
-            avatars.add(dog);
-            avatars.add(bunny);
-
-            Accessory topHat = new Accessory("Top Hat", "resources/tophat.png", 15, "HEAD");
-            Accessory crown = new Accessory("Crown", "resources/crown.png", 35, "HEAD");
-
-            ArrayList<Accessory> headItems = new ArrayList<>();
-            headItems.add(topHat);
-            headItems.add(crown);
-
-            Accessory redTie = new Accessory("Tie", "resources/tie.png", 10, "LOWER");
-            Accessory bowTie = new Accessory("Bow Tie", "resources/bowtie.png", 20, "LOWER");
-
-            ArrayList<Accessory> lowerItems = new ArrayList<>();
-            lowerItems.add(redTie);
-            lowerItems.add(bowTie);
-
-            ShopPanel shopPanel = new ShopPanel(testCoins, cat, headItems, lowerItems, avatars);
-            frame.add(shopPanel);
-            frame.setVisible(true);
-        });
-    }
+    
 }

@@ -1,12 +1,12 @@
 package ui;
 
-import model.User;
-import javax.swing.*;
 import java.awt.*;
+import javax.swing.*;
+import model.User;
 
 public class MainFrame extends JFrame {
-    private CardLayout cardLayout;
-    private JPanel mainPanel;
+    private static CardLayout cardLayout;
+    private static JPanel mainPanel;
     private User currentUser;
 
     public static final String LOGIN = "LOGIN";
@@ -27,9 +27,15 @@ public class MainFrame extends JFrame {
         cardLayout = new CardLayout();
         mainPanel = new JPanel(cardLayout);
 
-        mainPanel.add(createPlaceholder("Login Screen"), LOGIN);
-        mainPanel.add(createPlaceholder("Register Screen"), REGISTER);
-        mainPanel.add(createPlaceholder("Onboarding Test Screen"), TEST);
+        LoginPanel myLogin = new LoginPanel(this);
+        mainPanel.add(myLogin);
+    
+        CreateAccountPanel myCreateAccountPanel = new CreateAccountPanel();
+        mainPanel.add(myCreateAccountPanel);
+
+        TestPanel myTestPanel = new TestPanel();
+        mainPanel.add(myTestPanel);
+
         mainPanel.add(createPlaceholder("Dashboard Screen"), DASHBOARD);
         mainPanel.add(createPlaceholder("Calendar Screen"), CALENDAR);
         mainPanel.add(createPlaceholder("Shop Screen"), SHOP);
@@ -46,8 +52,13 @@ public class MainFrame extends JFrame {
         return panel;
     }
 
-    public void showScreen(String screenName) {
-        cardLayout.show(mainPanel, screenName);
+    public static void showScreen(String screenName) {
+        try {
+            cardLayout.show(mainPanel, screenName);
+        } catch (Exception e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        }
     }
 
     public User getCurrentUser() {

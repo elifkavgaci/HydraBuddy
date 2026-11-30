@@ -11,7 +11,7 @@ public class LoginPanel extends JPanel{
     private JButton createButton;
     private Image backgroundImage;
 
-    public LoginPanel(){
+    public LoginPanel(MainFrame aThis){
         ImageIcon icon = new ImageIcon("src/ui/images/welcome.png");
         backgroundImage = icon.getImage();
 
@@ -37,6 +37,7 @@ public class LoginPanel extends JPanel{
         createButton.setBorderPainted(false);
         createButton.setBackground(new Color(2,112,191));
         createButton.setForeground(Color.white);
+        createButton.addActionListener(e -> aThis.showScreen(MainFrame.REGISTER));
 
         this.add(usernamefield);
         this.add(passwordfield);
