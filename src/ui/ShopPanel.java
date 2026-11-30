@@ -1,0 +1,279 @@
+package ui;
+import java.util.ArrayList;
+
+import javax.swing.*;
+import model.Accessory;
+import model.Avatar;
+import model.Coin;
+import model.Item;
+import java.awt.*;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+
+public class ShopPanel extends JPanel {
+    
+    private static final Color BG_BLUE = new Color(162, 190, 224);
+    private Coin coins = new Coin(0);
+    private Avatar activeAvatar;
+    private Accessory equippedHead;
+    private Accessory equippedLower;
+    private CharacterCanvas characterCanvas;
+    private ImageIcon coinIcon;
+    private JLabel balanceLabel;
+
+    public ShopPanel(Coin coins, Avatar initialAvatar, ArrayList<Accessory> headAccessories, ArrayList<Accessory> lowerAccessories, ArrayList<Avatar> avatars){
+        this.coins = coins;
+        this.activeAvatar = initialAvatar;
+
+        coinIcon = loadScaledIcon("resources/coin.png", 16, 16);
+
+        setLayout(new BorderLayout());
+        setBackground(BG_BLUE);
+
+        add(buildTopbar(), BorderLayout.NORTH);
+        characterCanvas = new CharacterCanvas();
+        add(characterCanvas, BorderLayout.CENTER);
+        add(buildShelf(headAccessories, lowerAccessories, avatars), BorderLayout.SOUTH);
+
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentShown(ComponentEvent e) {
+                refresh();
+            }
+        });
+    }
+    private JPanel buildShelf(ArrayList<Accessory> headAccessories, ArrayList<Accessory> lowerAccessories, ArrayList<Avatar> avatars) {
+        JPanel shelves = new JPanel(new GridLayout(3, 1, 0, 10));
+        shelves.setOpaque(false);
+
+        JPanel row1 = new JPanel(new BorderLayout(12, 0));
+        row1.setOpaque(false);
+        roundedPanel headBadge = new roundedPanel(18);
+        headBadge.setPreferredSize(new Dimension(95, 68));
+        headBadge.setLayout(new GridLayout(1, 1));
+        JLabel hatLabel = new JLabel("🎩", SwingConstants.CENTER);
+        hatLabel.setFont(new Font("SansSerif", Font.PLAIN, 28));
+        headBadge.add(hatLabel);
+
+        JPanel row2 = new JPanel(new BorderLayout(12, 0));
+        row2.setOpaque(false);
+        roundedPanel lowerBadge = new roundedPanel(18);
+        lowerBadge.setPreferredSize(new Dimension(95, 68));
+        lowerBadge.setLayout(new GridLayout(1, 1));
+        JLabel tieLabel = new JLabel("👔", SwingConstants.CENTER);
+        tieLabel.setFont(new Font("SansSerif", Font.PLAIN, 28));
+        lowerBadge.add(tieLabel);
+
+        JPanel row3 = new JPanel(new BorderLayout(12, 0));
+        row3.setOpaque(false);
+        roundedPanel avatarBadge = new roundedPanel(18);
+        avatarBadge.setPreferredSize(new Dimension(95, 68));
+        avatarBadge.setLayout(new GridLayout(1, 1));
+        JLabel pawLabel = new JLabel("🐾", SwingConstants.CENTER);
+        pawLabel.setFont(new Font("SansSerif", Font.PLAIN, 28));
+        avatarBadge.add(pawLabel);
+
+        roundedPanel headShelf = new roundedPanel(18);
+        headShelf.setLayout(new GridLayout(1, 4, 10, 0));
+        for (Accessory item : headAccessories) {
+            headShelf.add(createItemButton(item, "HEAD"));
+        }
+
+        roundedPanel lowerShelf = new roundedPanel(18);
+        lowerShelf.setLayout(new GridLayout(1, 4, 10, 0));
+        for (Accessory item : lowerAccessories) {
+            lowerShelf.add(createItemButton(item, "LOWER"));
+        }
+
+        roundedPanel avatarShelf = new roundedPanel(18);
+        avatarShelf.setLayout(new GridLayout(1, 4, 10, 0));
+        for (Avatar avatar : avatars) {
+            avatarShelf.add(createItemButton(avatar, "AVATAR"));
+        }
+
+        row1.add(headBadge, BorderLayout.WEST);
+        row1.add(headShelf, BorderLayout.CENTER);
+        shelves.add(row1);
+
+        row2.add(lowerBadge, BorderLayout.WEST);
+        row2.add(lowerShelf, BorderLayout.CENTER);
+        shelves.add(row2);
+
+        row3.add(avatarBadge, BorderLayout.WEST);
+        row3.add(avatarShelf, BorderLayout.CENTER);
+        shelves.add(row3);
+
+        return shelves;
+    }
+    private void refresh(){
+        if (balanceLabel != null) {
+            balanceLabel.setText(String.valueOf(getCoins().getBalance()));
+        }
+        if (characterCanvas != null) {
+            characterCanvas.repaint();
+        }
+    }
+    private Coin getCoins() {
+        Window window = SwingUtilities.getWindowAncestor(this);
+        if (window instanceof MainFrame mainFrame && mainFrame.getCurrentUser() != null) {
+            return mainFrame.getCurrentUser().getMyCoins();
+        }
+        return coins;
+    }
+    private ImageIcon loadScaledIcon(String path, int width, int height) {
+        ImageIcon raw = new ImageIcon(path);
+        if (raw.getIconWidth() <= 0) {
+            return null;
+        }
+        Image scaled = raw.getImage().getScaledInstance(width, height, Image.SCALE_SMOOTH);
+        return new ImageIcon(scaled);
+    } 
+    private static class roundedPanel extends JPanel {
+        private final int radius;
+
+        public roundedPanel(int radius){
+            this.radius = radius;
+            setOpaque(false);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g){
+            Graphics2D g2d = (Graphics2D) g.create();
+            g2d.setColor(Color.WHITE);
+            g2d.fillRoundRect(ALLBITS, ABORT, WIDTH, HEIGHT, WIDTH, HEIGHT);
+        }
+
+    
+    }
+    private JPanel buildTopbar(){
+        JPanel topbar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        topbar.setOpaque(false);
+        
+        JLabel title = new JLabel("BALANCE");
+        title.setFont(new Font("SansSerif", Font.BOLD, 12));
+
+        balanceLabel = new JLabel(String.valueOf(getCoins().getBalance()), coinIcon, SwingConstants.LEFT);
+        balanceLabel.setFont(new Font("SansSerif", Font.BOLD, 12));
+        balanceLabel.setIconTextGap(5);
+
+        roundedPanel coinPanel = new roundedPanel(20);
+        coinPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 8, 5));
+
+        coinPanel.add(title);
+        coinPanel.add(balanceLabel);
+
+        topbar.add(coinPanel);
+        return topbar;
+    }
+    private class CharacterCanvas extends JPanel {
+        private final Image podiumImg;
+
+        public CharacterCanvas() {
+            setOpaque(false);
+            ImageIcon rawPodium = new ImageIcon("resources/podium.png");
+            podiumImg = rawPodium.getImage();
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            Graphics2D g2d = (Graphics2D) g;
+
+            int cx = getWidth() / 2;
+            int cy = getHeight() / 2;
+
+            if (podiumImg != null) {
+                g2d.drawImage(podiumImg, cx - 180, cy + 75, 360, 105, null);
+            }
+            if (activeAvatar != null && activeAvatar.getImage() != null) {
+                Image avatarImg = new ImageIcon(activeAvatar.getImage()).getImage();
+                g2d.drawImage(avatarImg, cx - 110, cy - 95, 220, 230, null);
+            }
+            if (equippedLower != null && equippedLower.getImage() != null) {
+                Image lowerImg = new ImageIcon(equippedLower.getImage()).getImage();
+                g2d.drawImage(lowerImg, cx - 50, cy + 15, 100, 100, null);
+            }
+            if (equippedHead != null && equippedHead.getImage() != null) {
+                Image headImg = new ImageIcon(equippedHead.getImage()).getImage();
+                g2d.drawImage(headImg, cx - 50, cy - 180, 100, 105, null);
+            }
+        }
+    }
+    private JButton createItemButton(Item item, String type){
+        JButton button = new JButton (); 
+        button.setFont(new Font("SansSerif", Font.BOLD, 10));
+        button.setContentAreaFilled(false);
+        button.setBorderPainted(false);
+        button.setOpaque(true);
+        button.setBackground(Color.WHITE);   
+        ImageIcon img = loadScaledIcon(item.getImage(), 40, 40);
+        button.setIcon(img);
+
+        if (item.isOwned()) {
+            button.setText("OWNED");
+        } else {
+            button.setText(item.getName() + " (" + item.getPrice() + ")");
+        }
+
+        button.addActionListener(e -> {
+            if (!item.isOwned()) {
+                if (!getCoins().spendCoins(item.getPrice())) {
+                    JOptionPane.showMessageDialog(this, "Not enough coins!");
+                    return;
+                }
+                item.setOwned(true);
+                button.setText("OWNED");
+            }
+
+            if (type.equals("AVATAR")) {
+                activeAvatar = (Avatar) item;
+            } else if (type.equals("HEAD")) {
+                equippedHead = (equippedHead == item) ? null : (Accessory) item;
+            } else {
+                equippedLower = (equippedLower == item) ? null : (Accessory) item;
+            }
+
+            refresh();
+        });
+
+        return button;
+    }
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            JFrame frame = new JFrame("HydraBuddy - Shop Test");
+            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            frame.setSize(520, 620);
+            frame.setLocationRelativeTo(null);
+
+            Coin testCoins = new Coin(100);
+
+            Avatar cat = new Avatar("Chick", "resources/chick.png", 30, new ArrayList<>());
+            cat.setOwned(true);
+            Avatar dog = new Avatar("Dog", "resources/dog.png", 30, new ArrayList<>());
+            Avatar bunny = new Avatar("Cat", "resources/cat.png", 40, new ArrayList<>());
+
+            ArrayList<Avatar> avatars = new ArrayList<>();
+            avatars.add(cat);
+            avatars.add(dog);
+            avatars.add(bunny);
+
+            Accessory topHat = new Accessory("Top Hat", "resources/tophat.png", 15, "HEAD");
+            Accessory crown = new Accessory("Crown", "resources/crown.png", 35, "HEAD");
+
+            ArrayList<Accessory> headItems = new ArrayList<>();
+            headItems.add(topHat);
+            headItems.add(crown);
+
+            Accessory redTie = new Accessory("Tie", "resources/tie.png", 10, "LOWER");
+            Accessory bowTie = new Accessory("Bow Tie", "resources/bowtie.png", 20, "LOWER");
+
+            ArrayList<Accessory> lowerItems = new ArrayList<>();
+            lowerItems.add(redTie);
+            lowerItems.add(bowTie);
+
+            ShopPanel shopPanel = new ShopPanel(testCoins, cat, headItems, lowerItems, avatars);
+            frame.add(shopPanel);
+            frame.setVisible(true);
+        });
+    }
+}

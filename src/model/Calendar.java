@@ -1,54 +1,69 @@
 package model;
-
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 public class Calendar {
-    private Map<LocalDate, DailyRecord> records;
-
+    private ArrayList<DailyRecord> records;
+    
     public Calendar() {
-        this.records = new HashMap<>();
-    }
+        this.records = new ArrayList<>();}
 
-    public void addDailyRecord(DailyRecord record) {
-        if (record != null && record.getDate() != null) {
-            records.put(record.getDate(), record);
+    public void addRecord(DailyRecord record) {
+        if (record == null) return;
+        
+        for (int i = 0; i < records.size(); i++) {
+            if (records.get(i).getDate().equals(record.getDate())) {
+                records.set(i, record);
+                return;
+            }
         }
+        records.add(record);
     }
 
-    public DailyRecord getRecordByDate(LocalDate date) {
-        return records.get(date);
+    public DailyRecord getRecord(LocalDate date) {
+        for (DailyRecord record : records) {
+            if (record.getDate().equals(date)) {
+                return record;
+            }
+        }
+        return null;
     }
 
-    public DailyRecord getOrCreateRecord(LocalDate date) {
-        return records.computeIfAbsent(date, DailyRecord::new);
-    }
-
-    public List<DailyRecord> getAllRecords() {
-        return new ArrayList<>(records.values());
-    }
-
-    public int getCurrentStreak() {
+    public int getLocalStreak(){
         int streak = 0;
-        LocalDate date = LocalDate.now();
+        LocalDate checkDate = LocalDate.now();
 
-        DailyRecord todayRecord = records.get(date);
-        if (todayRecord == null || !todayRecord.isGoalCompleted()) {
-            date = date.minusDays(1);
+        DailyRecord todayRecord = getRecord(checkDate);
+        if (todayRecord != null && todayRecord.isGoalCompleted()) {
+            streak++;
         }
 
+        checkDate = checkDate.minusDays(1);
         while (true) {
-            DailyRecord record = records.get(date);
+            DailyRecord record = getRecord(checkDate);
             if (record != null && record.isGoalCompleted()) {
                 streak++;
-                date = date.minusDays(1);
+                checkDate = checkDate.minusDays(1);
             } else {
                 break;
             }
         }
         return streak;
     }
-}
+
+    public double getMonthlyProgress(int month, int year) {
+        int completedDays = 0;
+        int totalDaysInMonth = YearMonth.of(year, month).lengthOfMonth();
+
+        for (DailyRecord record : records) {
+            LocalDate date = record.getDate();
+            if (date.getYear() == year && date.getMonthValue() == month && record.isGoalCompleted()) {
+                completedDays++;
+            }
+        }
+
+        return ((double) completedDays / totalDaysInMonth) * 100.0;
+    }
+    }
+

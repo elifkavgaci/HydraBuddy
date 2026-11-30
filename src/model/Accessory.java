@@ -1,10 +1,11 @@
 package model;
-
 public class Accessory extends Item {
-    private String category;
+    String category;
 
     public Accessory(String name, String image, int price, String category){
-        super(name, image, price);
+        this.name = name;
+        this.image = image;
+        this.price = price;
         this.category = category;
     }
 
