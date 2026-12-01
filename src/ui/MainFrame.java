@@ -43,7 +43,7 @@ public class MainFrame extends JFrame {
         CreateAccountPanel myCreateAccountPanel = new CreateAccountPanel(this);
         mainPanel.add(myCreateAccountPanel, REGISTER);
 
-        TestPanel myTestPanel = new TestPanel();
+        TestPanel myTestPanel = new TestPanel(this);
         mainPanel.add(myTestPanel, TEST);
 
         HomePanel myHomePanel = new HomePanel("Elif", new DatabaseManagerHome(DatabaseManager::getConnection));

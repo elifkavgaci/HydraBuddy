@@ -3,6 +3,9 @@ package ui;
 import java.awt.*;
 import javax.swing.*;
 
+import model.User;
+import database.*;
+
 public class LoginPanel extends JPanel{
     
     private JTextField usernamefield;
@@ -10,6 +13,7 @@ public class LoginPanel extends JPanel{
     private JButton enterbutton;
     private JButton createButton;
     private Image backgroundImage;
+    private UserDAO userDAO = new UserDAO();
 
     public LoginPanel(MainFrame aThis){
         ImageIcon icon = new ImageIcon("src/ui/images/welcome.png");
@@ -30,6 +34,25 @@ public class LoginPanel extends JPanel{
         enterbutton.setBorderPainted(false);
         enterbutton.setBackground(new Color(36,131,255));
         enterbutton.setForeground(Color.white);
+
+        enterbutton.addActionListener(e -> {
+            String loginInput = usernamefield.getText().trim();
+            String password = passwordfield.getText().trim();
+
+            if (loginInput.isEmpty() || password.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Please fill all fields!");
+                return;
+            }
+
+            User user = userDAO.loginUser(loginInput, password);
+            if (user == null) {
+                JOptionPane.showMessageDialog(this, "Invalid username/email or password!");
+                return;
+            }
+
+            aThis.setCurrentUser(user);
+            aThis.showScreen(MainFrame.DASHBOARD);
+        });
         
         createButton.setFont(new Font("Baloo Bhai",Font.BOLD, 15));
         createButton.setOpaque(true);

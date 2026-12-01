@@ -2,9 +2,15 @@ package ui;
 
 import java.awt.*;
 import javax.swing.*;
+
+import database.UserDAO;
 import model.Test;
+import model.User;
 
 public class TestPanel extends JPanel{
+    
+    private final MainFrame mainFrame;
+    private final UserDAO userDAO = new UserDAO();
     private final CardLayout cardLayout = new CardLayout();
     private final JPanel allPagesPanel = new JPanel(cardLayout);
     private Test testresults;
@@ -38,7 +44,8 @@ public class TestPanel extends JPanel{
     private int activityLevel;
 
 
-    public TestPanel(){
+    public TestPanel(MainFrame mainFrame){
+        this.mainFrame = mainFrame;
         //assign images
         introIcon = new ImageIcon("src/ui/images/test_intro.png");
         testAgeIcon = new ImageIcon("src/ui/images/test_age.png");
@@ -108,41 +115,44 @@ public class TestPanel extends JPanel{
         g.drawImage(background, 0, 0, getWidth(), getHeight(), this);
     }
 
-    private void handleNextPage(){
-            if(currentStep < pages.length-1){
-
-                if(pages[currentStep].equals("hweight")){
-                    if(!heightField.getText().trim().isEmpty()){
+    private void handleNextPage() {
+        if (currentStep < pages.length - 1) {
+            if (pages[currentStep].equals("hweight")) {
+                try {
+                    if (!heightField.getText().trim().isEmpty()) {
                         height = Double.parseDouble(heightField.getText().trim());
                     }
-                    if(!weightField.getText().trim().isEmpty()){
+                    if (!weightField.getText().trim().isEmpty()) {
                         weight = Double.parseDouble(weightField.getText().trim());
                     }
-
+                } catch (NumberFormatException ex) {
+                    JOptionPane.showMessageDialog(this, "Please enter valid numbers for height and weight!");
+                    return;
                 }
-
-                currentStep++;
-                updatePage(pages[currentStep]);
-                cardLayout.show(allPagesPanel, pages[currentStep]);
-
-                if(currentStep == pages.length-1){
-                    nextButton.setText("Finish");
-                }
-                repaint();
             }
-                int finalGoal = recommendedWater;
-                String input = customField.getText().trim();
-                if (!input.isEmpty()) {
-                    try {
-                        finalGoal = Integer.parseInt(input);
-                    } catch (NumberFormatException ex) {
-                        JOptionPane.showMessageDialog(this, "Please enter a valid integer");
-                        return;
-                    }
-                }
-                //saveResultsToDatabase(currentUser.getEmail(), finalGoal);
 
+            currentStep++;
+            updatePage(pages[currentStep]);
+            cardLayout.show(allPagesPanel, pages[currentStep]);
+
+            if (currentStep == pages.length - 1) {
+                nextButton.setText("Finish");
+            }
+            repaint();
+        } else {
+            int finalGoal = recommendedWater;
+            String input = customField.getText().trim();
+            if (!input.isEmpty()) {
+                try {
+                    finalGoal = Integer.parseInt(input);
+                } catch (NumberFormatException ex) {
+                    JOptionPane.showMessageDialog(this, "Please enter a valid integer");
+                    return;
+                }
+            }
+            saveResultsToDatabase(finalGoal);
         }
+    }
 
         //update the backgroundimage
         private void updatePage(String page){
@@ -251,7 +261,35 @@ public class TestPanel extends JPanel{
 
         }
 
-        private void saveResultsToDatabase(){
+        private void saveResultsToDatabase(int finalGoal) {
+            User currentUser = mainFrame.getCurrentUser();
+            if (currentUser == null) {
+                JOptionPane.showMessageDialog(this, "No active user found!");
+                return;
+            }
 
+            String activityStr = "Mostly sitting";
+            if (activityLevel == 2) {
+                activityStr = "Lightly Active";
+            } else if (activityLevel == 3) {
+                activityStr = "Fairly Active";
+            } else if (activityLevel == 4) {
+                activityStr = "Very Active";
+            }
+
+            boolean saved = userDAO.saveTestResults(
+                currentUser.getEmail(),
+                age,
+                height,
+                weight,
+                activityStr,
+                finalGoal
+            );
+
+            if (saved) {
+                mainFrame.showScreen(MainFrame.DASHBOARD);
+            } else {
+                JOptionPane.showMessageDialog(this, "Could not save test results. Please try again.");
+            }
         }
 }
