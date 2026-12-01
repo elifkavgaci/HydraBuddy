@@ -86,76 +86,69 @@ public class HomePanel extends JPanel {
         return panel;
     }
 
+    //Draws background 
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
-
         if (backgroundImage != null) {
             g.drawImage(backgroundImage.getImage(), 0, 0, getWidth(), getHeight(), this);
         }
     }
 
+    //The panel for the arrows and th character
     private JPanel createCharacterPanel() {
-
         JPanel panel = new JPanel(new GridBagLayout());
         panel.setOpaque(false);
-
         GridBagConstraints position = new GridBagConstraints();
-
-        position.insets = new Insets(0, 8, 0, 8);
+        position.insets = new Insets(0, 8, 0, 8); //Leaves 8 pixels from left and right
         previous.setText("❮");
         next.setText("❯");
-        JButton[] arrows = {previous, next};
-        for (JButton arrow : arrows) {
-            arrow.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 46));
-            arrow.setContentAreaFilled(false);
-            arrow.setBorderPainted(false);
-        }
+        // Setting the features of the arrows and adding them to the panel
+        previous.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 46));
+        next.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 46));
+        previous.setContentAreaFilled(false);
+        next.setContentAreaFilled(false);
+        previous.setBorderPainted(false);
+        next.setBorderPainted(false);
         panel.add(previous, position);
-
+        //The panel for the character
         JPanel character = new JPanel(new BorderLayout());
         character.setOpaque(false);
-
         resetAvatar();
         character.add(avatar, BorderLayout.CENTER);
-
-        JPanel drink = new JPanel(new BorderLayout());
-        drink.setOpaque(false);
-        drink.add(image, BorderLayout.CENTER);
-        character.add(drink, BorderLayout.WEST);
         panel.add(character, position);
         panel.add(next, position);
         return panel;
     }
 
+    //Panel for the action buttons
     private JPanel createActionsPanel() {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setOpaque(false);
-
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 0));
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.CENTER, 30, 30));
         actions.setOpaque(false);
-
         actions.add(calendar);
         actions.add(add);
         actions.add(addLimit);
-
         status.setHorizontalAlignment(SwingConstants.CENTER);
         status.setForeground(Theme.TEXT_PRIMARY);
-
         panel.add(actions, BorderLayout.CENTER);
         panel.add(status, BorderLayout.SOUTH);
 
         return panel;
     }
 
+    //resets the avatar
     void resetAvatar() {
         setAvatar(loadIcon("/ui/images/avatar.png"));
     }
-
+    
+    //sets the avatar according to a size
     public void setAvatar(ImageIcon icon) {
-        avatar.setIcon(scaleIcon(icon, 275));
+        avatar.setIcon(scaleIcon(icon, 375));
     }
 
+    //Finds the image 
     private static ImageIcon loadIcon(String path) {
         URL resource = HomePanel.class.getResource(path);
         if (resource == null) {
@@ -165,6 +158,7 @@ public class HomePanel extends JPanel {
         }
     }
 
+    //Shrinks the icon to fit within maxSize × maxSize pixels
     private static ImageIcon scaleIcon(ImageIcon icon, int maxSize) {
         if (icon == null || icon.getIconWidth() <= 0 || icon.getIconHeight() <= 0) {
             return null;
@@ -175,20 +169,21 @@ public class HomePanel extends JPanel {
         return new ImageIcon(icon.getImage().getScaledInstance(width, height, Image.SCALE_SMOOTH));
     }
 
+    //Draws the action buttons according to if they are round (bubble) or not
     private static class RoundedButton extends JButton {
         private final boolean round;
         private final ImageIcon bubbleImage = loadIcon("/ui/images/bubble.png");
-
+        //constructor
         RoundedButton(String text, boolean round) {
             super(text);
             this.round = round;
             setContentAreaFilled(false);
             setBorderPainted(false);
-
+            //Decides it's features accordingt to if it is round (bubble) or not
             if (round) {
-                setFont(new Font(Font.SANS_SERIF, Font.BOLD, 34));
+                setFont(new Font(Font.SANS_SERIF, Font.BOLD, 35));
                 setForeground(Color.WHITE);
-                setPreferredSize(new Dimension(92, 92));
+                setPreferredSize(new Dimension(150, 150));
             } else {
                 setFont(new Font(Font.SANS_SERIF, Font.BOLD, 12));
                 setForeground(Theme.TEXT_PRIMARY);
@@ -205,18 +200,16 @@ public class HomePanel extends JPanel {
             if (round) {
                 paint.drawImage(bubbleImage.getImage(), 0, 0, width, height, this);
             } else {
-                if (getModel().isRollover()){ //If the mouse is on the button 
-                    paint.setColor(new Color(220, 240, 255));
-                } else {
-                    paint.setColor(new Color(38, 166, 224));
-                }
+                paint.setColor(Color.WHITE);
                 paint.fillRoundRect(0, 0, width, height, height, height);
             }
             paint.dispose();
+            //Writes the texts on the buttons
             super.paintComponent(graphics);
         }
     }
 
+    //Reloads the dashboard for the selected beverage
     public void refresh() {
         String name = "Water";
         if (!goals.isEmpty()) {
@@ -225,6 +218,7 @@ public class HomePanel extends JPanel {
         loadDashboard(name, null, null);
     }
 
+    //Cycles through beverages
     private void select(int offset) {
         if (busy || goals.isEmpty()) {
             return;
@@ -238,20 +232,22 @@ public class HomePanel extends JPanel {
         loadDashboard(goals.get(index).getBeverage().getName(), null, null);
     }
 
+    //Keeps new entries and refreshes the dashboard
     private void loadDashboard(String name, DrinkRecord record, DrinkGoal newLimit) {
         try {
+            //Save the new drink record or beverage limit
             if (record != null) {
                 databaseManagerHome.addDrinkRecord(username, record);
             } else if (newLimit != null) {
                 databaseManagerHome.saveDrinkGoal(username, newLimit);
             }
+            //Reload the goals and find the water and requested beverage
             List<DrinkGoal> loadedGoals = databaseManagerHome.getDrinkGoals(username);
             int waterIndex = -1;
             int selectedIndex = -1;
 
             for (int i = 0; i < loadedGoals.size(); i++) {
                 String beverageName = loadedGoals.get(i).getBeverage().getName();
-
                 if (waterIndex == -1 && "Water".equals(beverageName)) {
                     waterIndex = i;
                 }
@@ -259,16 +255,9 @@ public class HomePanel extends JPanel {
                     selectedIndex = i;
                 }
             }
-            if (waterIndex == -1) {
-                System.err.println("No water goal found for this user.");
-                return;
-            }
-            if (selectedIndex == -1) {
-                selectedIndex = waterIndex;
-            }
             LocalDate today = LocalDate.now();
             Beverage beverage = loadedGoals.get(selectedIndex).getBeverage();
-
+            //Load today's total and update the dashboard
             int total = databaseManagerHome.getDailyTotalMl(username, today, beverage);
             goals = loadedGoals;
             selected = selectedIndex;
@@ -278,8 +267,10 @@ public class HomePanel extends JPanel {
         }
     }
 
+    //Updates the dashboard for the selected beverage
     private void render(int total) {
         DrinkGoal goal = goals.get(selected);
+        //Set the title and bar color according to if it is a goal or a limit.
         if (goal.getIsLimit()) {
             title.setText("YOUR LIMIT");
             progress.setForeground(new Color(104, 42, 12));
@@ -287,17 +278,11 @@ public class HomePanel extends JPanel {
             title.setText("YOUR GOAL");
             progress.setForeground(new Color(38, 166, 224));
         }
-        Beverage beverage = goal.getBeverage();
-        ImageIcon icon;
-        if (beverage.getImg() == null || beverage.getImg().isBlank()) {
-            icon = null;
-        } else {
-            icon = loadIcon("/" + beverage.getImg());
-        }
-        image.setIcon(scaleIcon(icon, 100));
+        //Show the percentage while capping the bar's fill at 100%
         reached.setText(Math.round(total * 100.0 / goal.getTargetMl()) + "% reached");
         progress.setMaximum(goal.getTargetMl());
         progress.setValue(Math.min(total, goal.getTargetMl()));
+        //Display today's total and the target amount on the bar
         String progressText = total + " / " + goal.getTargetMl() + " mL";
         if (goal.getIsLimit()) {
             progressText += " limit";
