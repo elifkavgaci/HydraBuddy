@@ -45,14 +45,14 @@ public class MainFrame extends JFrame {
         // TestPanel myTestPanel = new TestPanel();
         // mainPanel.add(myTestPanel, TEST);
 
-         //HomePanel myHomePanel = new HomePanel("elif@test.com", new DatabaseManagerHome(DatabaseManager::getConnection));
-         //mainPanel.add(myHomePanel, DASHBOARD);
+        HomePanel myHomePanel = new HomePanel("elif@test.com", new DatabaseManagerHome(DatabaseManager::getConnection));
+        mainPanel.add(myHomePanel, DASHBOARD);
 
         myProfile = new ProfilePanel(this, socialDAO);
         mainPanel.add(myProfile, PROFILE);
 
-        ShopPanel myShopPanel = ShopPanel.createShopPanel(currentUser);
-        mainPanel.add(myShopPanel, SHOP);
+        //ShopPanel myShopPanel = ShopPanel.createShopPanel(currentUser);
+        //mainPanel.add(myShopPanel, SHOP);
 
         //mainPanel.add(createPlaceholder("Calendar Screen"), CALENDAR);
         

@@ -25,7 +25,7 @@ import java.util.Set;
 public class HomePanel extends JPanel {
     private final String username;
     private final DatabaseManagerHome databaseManagerHome;
-    private final ImageIcon backgroundImage = loadIcon("/hydrabuddyBackground.jpg");
+    private final ImageIcon backgroundImage = loadIcon("/ui/images/hydrabuddyBackground.jpg");
     private final JLabel image = new JLabel("", SwingConstants.CENTER);
     private final JLabel beverageName = new JLabel("Water");
     private final JProgressBar progress = new JProgressBar();
