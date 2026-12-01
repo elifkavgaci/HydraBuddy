@@ -3,11 +3,10 @@ package ui;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import database.UserDAO;
-
-import database.DatabaseManager;
 import model.User;
 
 import java.awt.*;
+import java.sql.SQLException;
 
 public class SettingsDialog extends JDialog {
     private static final Color GREEN_BTN = new Color(149, 201, 149);
@@ -62,7 +61,12 @@ public class SettingsDialog extends JDialog {
            String newPassword = JOptionPane.showInputDialog(this, "Enter new password:");
             if (newPassword != null && !newPassword.trim().isEmpty()) {
                 User currentUser = mainframe.getCurrentUser();
-                UserDAO.changePassword(currentUser.getEmail(), newPassword.trim());
+                try {
+                    UserDAO.changePassword(currentUser.getEmail(), newPassword.trim());
+                } catch (SQLException e1) {
+                    // TODO Auto-generated catch block
+                    e1.printStackTrace();
+                }
                 dispose();
         }});
 
