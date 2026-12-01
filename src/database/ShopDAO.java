@@ -10,7 +10,7 @@ public class ShopDAO {
     
     public ArrayList<String> getOwnedItems(String userEmail) throws SQLException {
         ArrayList<String> ownedItems = new ArrayList<>();
-        String sql = "SELECT item_name FROM user_items WHERE email = ?";
+        String sql = "SELECT item_name FROM user_items WHERE user_email = ?";
 
         Connection conn = DatabaseManager.getConnection();
         PreparedStatement stmt = conn.prepareStatement(sql);
@@ -75,7 +75,7 @@ public class ShopDAO {
     }
 
     public String getSelectedAvatar(String userEmail) throws SQLException {
-        String sql =  "SELECT selectedAvatar FROM users where email = ?";
+        String sql =  "SELECT selected_avatar FROM users where email = ?";
 
         Connection conn = DatabaseManager.getConnection();
         PreparedStatement stmt = conn.prepareStatement(sql);
@@ -121,7 +121,7 @@ public class ShopDAO {
 
     public ArrayList<String> getEquippedItems(String userEmail) throws SQLException {
         ArrayList<String> equipped = new ArrayList<>();
-        String sql = "SELECT item_name FROM user_items WHERE user_email = ? AND ia_equipped = 1";
+        String sql = "SELECT item_name FROM user_items WHERE user_email = ? AND is_equipped = 1";
 
         Connection conn = DatabaseManager.getConnection();
         PreparedStatement stmt = conn.prepareStatement(sql);
@@ -156,7 +156,7 @@ public class ShopDAO {
     }
 
     public void updateBalance(String userEmail, int balanceUpdated) throws SQLException {
-        String sql = "UPDATE users SET coins = 0 WHERE email = ?";
+        String sql = "UPDATE users SET coins = ? WHERE email = ?";
 
         Connection conn = DatabaseManager.getConnection();
         PreparedStatement stmt = conn.prepareStatement(sql);
