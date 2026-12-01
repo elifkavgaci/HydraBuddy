@@ -96,11 +96,16 @@ public class SocialDAO {
         }
         String sql = "INSERT OR IGNORE INTO friends (user_email, friend_email, date_added) VALUES (?, ?, ?)";
         try (Connection conn = DatabaseManager.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setString(1, userEmail);
             pstmt.setString(2, friendEmail);
             pstmt.setString(3, LocalDate.now().toString());
-            return pstmt.executeUpdate() > 0;
+
+            boolean added = pstmt.executeUpdate() > 0;
+            if (added) {
+                DatabaseManager.giveBadge(userEmail, "Social Butterfly");
+            }
+            return added;
         } catch (SQLException e) {
             System.err.println("addFriend error: " + e.getMessage());
             return false;

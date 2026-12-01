@@ -31,12 +31,12 @@ public class DatabaseManagerHome {
             INSERT INTO drink_records (user_email, record_date, beverage_name, amount_ml, record_time)
             VALUES (?, ?, ?, ?, ?)
             """;
-
+        String email = null;
         try (Connection connection = connections.open()) {
             connection.setAutoCommit(false);
             try (PreparedStatement day = connection.prepareStatement(ensureDay);
                  PreparedStatement drink = connection.prepareStatement(insert)) {
-                String email = findEmail(connection, username);
+                email = findEmail(connection, username);
                 String date = record.getTime().toLocalDate().toString();
                 day.setString(1, email);
                 day.setString(2, date);
@@ -57,6 +57,9 @@ public class DatabaseManagerHome {
                 }
                 throw failure;
             }
+        }
+        if (record.getBeverage().getName().equals("Water")) {
+            checkWaterRewards(username, email, record);
         }
     }
 
@@ -192,6 +195,47 @@ public class DatabaseManagerHome {
                 }
                 return rows.getString("email");
             }
+        }
+    }
+    
+    private void checkWaterRewards(String username, String email, DrinkRecord record) throws SQLException {
+        LocalDate today = record.getTime().toLocalDate();
+
+        int targetMl = 2000;
+        for (DrinkGoal g : getDrinkGoals(username)) {
+            if (g.getBeverage().getName().equals("Water")) {
+                targetMl = g.getTargetMl();
+                break;
+            }
+        }
+
+        int dailyTotal = getDailyTotalMl(username, today, record.getBeverage());
+        int streak = getWaterStreak(username, today, targetMl);
+
+        DatabaseManager.giveBadge(email, "First Drop");
+
+        if (record.getTime().getHour() < 9) {
+            DatabaseManager.giveBadge(email, "Early Bird");
+        }
+
+        if (dailyTotal >= targetMl) {
+            if (markGoalCompleted(email, today.toString())) {
+                DatabaseManager.giveCoin(email, 50);
+            }
+            DatabaseManager.giveBadge(email, "Goal Crusher");
+        }
+
+        if (streak >= 7)  DatabaseManager.giveBadge(email, "7 Day Streak");
+        if (streak >= 30) DatabaseManager.giveBadge(email, "1 Month Streak");
+    }
+
+    private boolean markGoalCompleted(String email, String date) throws SQLException {
+        String sql = "UPDATE daily_records SET goal_completed = 1 WHERE user_email = ? AND record_date = ? AND goal_completed = 0";
+        try (Connection conn = connections.open();
+            PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, email);
+            ps.setString(2, date);
+            return ps.executeUpdate() > 0;
         }
     }
 }

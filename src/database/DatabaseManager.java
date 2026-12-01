@@ -2,6 +2,7 @@ package database;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Statement;
 
@@ -115,6 +116,32 @@ public class DatabaseManager {
             System.out.println("Database initialized successfully.");
         } catch (SQLException e) {
             System.err.println("Database initialization failed: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    public static void giveCoin(String email, int amount) {
+        String sql = "UPDATE users SET coins = coins + ? WHERE email = ?";
+        try (Connection conn = getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, amount);
+            ps.setString(2, email);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public static void giveBadge(String email, String badgeName) {
+        String sql = "INSERT OR IGNORE INTO user_badges (user_email, badge_name) VALUES (?, ?)";
+        try (Connection conn = getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, email);
+            ps.setString(2, badgeName);
+            if (ps.executeUpdate() > 0) {
+                giveCoin(email, 25); // Rozet ilk kez açıldıysa +25 coin
+            }
+        } catch (SQLException e) {
             e.printStackTrace();
         }
     }
