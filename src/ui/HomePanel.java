@@ -1,32 +1,31 @@
 package ui;
 
-import database.DatabaseManager;
+import model.DrinkGoal;
+import model.DrinkRecord;
+import model.Beverage;
+import model.Coffee;
+import model.Tea;
+import model.Other;
 import database.DatabaseManagerHome;
+
 import java.awt.*;
 import java.net.URL;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.YearMonth;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
-import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import javax.swing.*;
-import model.Beverage;
-import model.Coffee;
-import model.DrinkGoal;
-import model.DrinkRecord;
-import model.Other;
-import model.Tea;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+import java.util.Set;
 
-public class HomePanel extends JPanel{
-    private record Dashboard(List<DrinkGoal> goals, int selected, int total, int streak){}
+public class HomePanel extends JPanel {
     private final String username;
-    private DatabaseManagerHome databaseManagerHome = new DatabaseManagerHome(DatabaseManager::getConnection);
-    private final ImageIcon backgroundImage = loadIcon("/ui/images/hydrabuddyBackground.jpg");
+    private final DatabaseManagerHome databaseManagerHome;
+    private final ImageIcon backgroundImage = loadIcon("/hydrabuddyBackground.jpg");
     private final JLabel image = new JLabel("", SwingConstants.CENTER);
     private final JLabel beverageName = new JLabel("Water");
     private final JProgressBar progress = new JProgressBar();
@@ -42,55 +41,55 @@ public class HomePanel extends JPanel{
     private List<DrinkGoal> goals = new ArrayList<>();
     private int selected;
     private int waterStreak;
-    private boolean busy = true;
+    private boolean busy;
 
-    public HomePanel(String username, DatabaseManagerHome databaseManagerHome){
+    //Constructor
+    public HomePanel(String username, DatabaseManagerHome databaseManagerHome) {
         super(new BorderLayout());
         this.username = username;
         this.databaseManagerHome = databaseManagerHome;
-        
+        //Adding the panels 
         add(createGoalPanel(), BorderLayout.NORTH);
         add(createCharacterPanel(), BorderLayout.CENTER);
         add(createActionsPanel(), BorderLayout.SOUTH);
-
+        //Adding the listeners to the buttons
         previous.addActionListener(event -> select(-1));
         next.addActionListener(event -> select(1));
         add.addActionListener(event -> addDrink());
         addLimit.addActionListener(event -> createLimit());
-
         calendar.addActionListener(event -> openCalendar());
         updateButtons();
         refresh();
     }
 
-    private JPanel createGoalPanel(){
+    //The panel for 
+    private JPanel createGoalPanel() {
         JPanel panel = new JPanel(new GridBagLayout());
         panel.setOpaque(false);
-
         GridBagConstraints position = new GridBagConstraints();
+        //Setting the features and the position of the title and adding it to the panel
         position.gridx = 0;
         position.gridy = 0;
-
         title.setFont(Theme.regular(24f));
         title.setForeground(Theme.TEXT_PRIMARY);
         panel.add(title, position);
-
         position.gridy = 1;
         position.fill = GridBagConstraints.HORIZONTAL;
+        //The white rectangle background for the bar
         JPanel bar = new JPanel(new BorderLayout());
         bar.setOpaque(false);
         progress.setPreferredSize(new Dimension(340, 28));
         progress.setStringPainted(true);
         progress.setForeground(new Color(38, 166, 224));
         progress.setBackground(Color.WHITE);
-        progress.setBorder(BorderFactory.createLineBorder(Color.WHITE, 3, true));
+        progress.setBorder(BorderFactory.createLineBorder(Color.WHITE, 3, true)); //So that the 3 pixel white frame is seen
         bar.add(progress);
         panel.add(bar, position);
         position.gridy = 2;
         panel.add(reached, position);
         return panel;
     }
-    
+
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
@@ -100,27 +99,30 @@ public class HomePanel extends JPanel{
         }
     }
 
-    //The panel for the avatar icon including the arrows
-    private JPanel createCharacterPanel(){
-        //The panel required for the arrow buttons
+    private JPanel createCharacterPanel() {
+
         JPanel panel = new JPanel(new GridBagLayout());
         panel.setOpaque(false);
-        //Setting the position of the arrows
+
         GridBagConstraints position = new GridBagConstraints();
-        //Leaves 8 pixel spaces from right and left
+
         position.insets = new Insets(0, 8, 0, 8);
         previous.setText("❮");
         next.setText("❯");
-        styleArrow(previous, "Previous beverage");
-        styleArrow(next, "Next beverage");
+        JButton[] arrows = {previous, next};
+        for (JButton arrow : arrows) {
+            arrow.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 46));
+            arrow.setContentAreaFilled(false);
+            arrow.setBorderPainted(false);
+        }
         panel.add(previous, position);
-        //The panel required for the character 
+
         JPanel character = new JPanel(new BorderLayout());
         character.setOpaque(false);
-        //Sets the avatar's image 
+
         setAvatar(loadIcon("/avatar.png"));
         character.add(avatar, BorderLayout.CENTER);
-        //The panel required for the drink the avatar is holding
+
         JPanel drink = new JPanel(new BorderLayout());
         drink.setOpaque(false);
         drink.add(image, BorderLayout.CENTER);
@@ -132,17 +134,6 @@ public class HomePanel extends JPanel{
         return panel;
     }
 
-    //The method for styling the arrows
-    private void styleArrow(JButton button, String description) {
-        button.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 46));
-        button.setContentAreaFilled(false);
-        button.setBorderPainted(false);
-        //When the mouse is on the button a little description occurs for the user
-        button.getAccessibleContext().setAccessibleName(description);
-        button.setToolTipText(description);
-    }
-
-    //The panel that has all the action buttons
     private JPanel createActionsPanel() {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setOpaque(false);
@@ -162,13 +153,11 @@ public class HomePanel extends JPanel{
 
         return panel;
     }
-    
-     //Changes the avater icon on the home page
+
     public void setAvatar(ImageIcon icon) {
         avatar.setIcon(scaleIcon(icon, 275));
     }
 
-    //Finds the icon from the folder, returns null if it can't find it
     private static ImageIcon loadIcon(String path) {
         URL resource = HomePanel.class.getResource(path);
         if (resource == null) {
@@ -178,7 +167,6 @@ public class HomePanel extends JPanel{
         }
     }
 
-    //If the avatar is too big this method shrinks it
     private static ImageIcon scaleIcon(ImageIcon icon, int maxSize) {
         if (icon == null || icon.getIconWidth() <= 0 || icon.getIconHeight() <= 0) {
             return null;
@@ -189,17 +177,16 @@ public class HomePanel extends JPanel{
         return new ImageIcon(icon.getImage().getScaledInstance(width, height, Image.SCALE_SMOOTH));
     }
 
-    //Creates the buttons acording to if they are rounded or not
     private static class RoundedButton extends JButton {
         private final boolean round;
-        private final ImageIcon bubbleImage = loadIcon("ui/images/bubble.png");
-        //Constructor
+        private final ImageIcon bubbleImage = loadIcon("/bubble.png");
+
         RoundedButton(String text, boolean round) {
             super(text);
             this.round = round;
             setContentAreaFilled(false);
             setBorderPainted(false);
-            //Sets the features according to if its rounded or not
+
             if (round) {
                 setFont(new Font(Font.SANS_SERIF, Font.BOLD, 34));
                 setForeground(Color.WHITE);
@@ -213,84 +200,99 @@ public class HomePanel extends JPanel{
 
         @Override
         protected void paintComponent(Graphics graphics) {
-            super.paintComponent(graphics);
-            
             Graphics2D paint = (Graphics2D) graphics.create();
-            paint.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
-            RenderingHints.VALUE_ANTIALIAS_ON);
+            paint.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             int width = getWidth();
             int height = getHeight();
-            boolean mouseOver = getModel().isRollover();
             if (round) {
-                //Draw the bubble behind the + sign.
-                if (bubbleImage != null) {
                 paint.drawImage(bubbleImage.getImage(), 0, 0, width, height, this);
-                } else {
-                //Use a gradient if the bubble image is unavailable.
-                paint.setPaint(new GradientPaint(0, 0, new Color(139, 122, 218), width, height, new Color(28, 55, 100)));
-                paint.fillOval(0, 0, width, height);
-                }
-                //Brighten the bubble while the mouse is over it.
-                if (mouseOver) {
-                    paint.setColor(new Color(255, 255, 255, 45));
-                    paint.fillOval(0, 0, width, height);
-                }
             } else {
-                //Draws the white buttons for calendar and add limit
-                if (mouseOver) {
+                if (getModel().isRollover()){ //If the mouse is on the button 
                     paint.setColor(new Color(220, 240, 255));
                 } else {
-                    paint.setColor(Color.WHITE);
+                    paint.setColor(new Color(38, 166, 224));
                 }
                 paint.fillRoundRect(0, 0, width, height, height, height);
             }
             paint.dispose();
+            super.paintComponent(graphics);
         }
     }
 
-    //Refreshes the main page
     public void refresh() {
-        String name;
-        if (goals.isEmpty()) {
-            name = "Water";
-        } else {
+        String name = "Water";
+        if (!goals.isEmpty()) {
             name = goals.get(selected).getBeverage().getName();
         }
-        run(() -> loadDashboard(name), dashboard -> showDashboard(dashboard), "");
-    }
-
-    private Dashboard loadDashboard(String name) throws SQLException {
-        List<DrinkGoal> loaded = databaseManagerHome.getDrinkGoals(username);
-        //Finds the goal from database
-        DrinkGoal water = loaded.stream().filter(goal -> "Water".equals(goal.getBeverage().getName())).findFirst().orElseThrow(() -> new IllegalStateException("No water goal exists. Complete onboarding first."));
-        int index = loaded.indexOf(water);
-        //Decides which drink will be shown on the main page
-        for (int i = 0; i < loaded.size(); i++) {
-            if (loaded.get(i).getBeverage().getName().equals(name)) {
-                index = i;
-                break;
-            }
-        }
-        //Gets the selected drink's total amount
-        LocalDate today = LocalDate.now();
-        int total = databaseManagerHome.getDailyTotalMl(username, today, loaded.get(index).getBeverage());
-        return new Dashboard(loaded, index, total, databaseManagerHome.getWaterStreak(username, today, water.getTargetMl()));
-    }
-
-    private void showDashboard(Dashboard dashboard) {
-        goals = dashboard.goals();
-        selected = dashboard.selected();
-        waterStreak = dashboard.streak();
-        render(dashboard.total());
+        loadDashboard(name, null, null);
     }
 
     private void select(int offset) {
-        int index = Math.floorMod(selected + offset, goals.size());
-        Beverage beverage = goals.get(index).getBeverage();
-        run(() -> databaseManagerHome.getDailyTotalMl(username, LocalDate.now(), beverage), total -> {
-            selected = index;
+        if (busy || goals.isEmpty()) {
+            return;
+        }
+        int index = selected + offset;
+        if (index < 0) {
+            index = goals.size() - 1;
+        } else if (index >= goals.size()) {
+            index = 0;
+        }
+        loadDashboard(goals.get(index).getBeverage().getName(), null, null);
+    }
+
+    private void loadDashboard(String name, DrinkRecord record, DrinkGoal newLimit) {
+        if (busy) {
+            return;
+        }
+        busy = true;
+        updateButtons();
+        status.setText("Loading...");
+        new DashboardWorker(name, record, newLimit).execute();
+    }
+
+    private void loadDashboard(String name, DrinkRecord record, DrinkGoal newLimit) {
+        try {
+            if (record != null) {
+                databaseManagerHome.addDrinkRecord(username, record);
+            } else if (newLimit != null) {
+                databaseManagerHome.saveDrinkGoal(username, newLimit);
+            }
+            List<DrinkGoal> loadedGoals = databaseManagerHome.getDrinkGoals(username);
+            int waterIndex = -1;
+            int selectedIndex = -1;
+
+            for (int i = 0; i < loadedGoals.size(); i++) {
+                String beverageName = loadedGoals.get(i).getBeverage().getName();
+
+                if (waterIndex == -1 && "Water".equals(beverageName)) {
+                    waterIndex = i;
+                }
+                if (selectedIndex == -1 && name.equals(beverageName)) {
+                    selectedIndex = i;
+                }
+            }
+            if (waterIndex == -1) {
+                System.err.println("No water goal found for this user.");
+                return;
+            }
+            if (selectedIndex == -1) {
+                selectedIndex = waterIndex;
+            }
+            LocalDate today = LocalDate.now();
+            DrinkGoal waterGoal = loadedGoals.get(waterIndex);
+            Beverage beverage = loadedGoals.get(selectedIndex).getBeverage();
+
+            int total = databaseManagerHome.getDailyTotalMl(username, today, beverage);
+            int streak = databaseManagerHome.getWaterStreak(username, today, waterGoal.getTargetMl());
+            goals = loadedGoals;
+            selected = selectedIndex;
+            waterStreak = streak;
             render(total);
-        }, "");
+        } catch (SQLException exception) {
+            exception.printStackTrace();
+        } finally {
+            updateButtons();
+        }
     }
 
     private void render(int total) {
@@ -304,7 +306,7 @@ public class HomePanel extends JPanel{
         }
         Beverage beverage = goal.getBeverage();
         beverageName.setText(beverage.getName());
-        ImageIcon icon; 
+        ImageIcon icon;
         if (beverage.getImg() == null || beverage.getImg().isBlank()) {
             icon = null;
         } else {
@@ -328,11 +330,7 @@ public class HomePanel extends JPanel{
         }
         Beverage beverage = goals.get(selected).getBeverage();
         DrinkRecord record = new DrinkRecord(beverage, amount, LocalDateTime.now());
-        run(() -> {
-            databaseManagerHome.addDrinkRecord(username, record);
-            return amount;
-        }, saved -> run(() -> loadDashboard(beverage.getName()), this::showDashboard,
-                "Drink saved.", "Drink saved. Refresh to load the updated total."), "");
+        loadDashboard(beverage.getName(), record, null);
     }
 
     private void createLimit() {
@@ -366,11 +364,7 @@ public class HomePanel extends JPanel{
             return;
         }
         DrinkGoal goal = new DrinkGoal(beverage, amount, true);
-        run(() -> {
-            databaseManagerHome.saveDrinkGoal(username, goal);
-            return goal;
-        }, saved -> run(() -> loadDashboard(saved.getBeverage().getName()), this::showDashboard,
-                "Limit saved.", "Limit saved. Refresh to load the updated limit."), "");
+        loadDashboard(beverage.getName(), null, goal);
     }
 
     private Integer askAmount(String prompt) {
@@ -384,7 +378,7 @@ public class HomePanel extends JPanel{
                 return amount;
             }
         } catch (NumberFormatException ignored) {
-            // Show the same message for all invalid amounts.
+
         }
         status.setText("Enter a positive whole number.");
         return null;
@@ -396,44 +390,6 @@ public class HomePanel extends JPanel{
         add.setEnabled(!busy && !goals.isEmpty());
         addLimit.setEnabled(!busy && !goals.isEmpty());
         calendar.setEnabled(!busy && !goals.isEmpty());
-    }
-
-    private <T> void run(java.util.concurrent.Callable<T> work, java.util.function.Consumer<T> onSuccess, String message) {
-        run(work, onSuccess, message, "Database operation failed. Try refreshing.");
-    }
-
-    private <T> void run(java.util.concurrent.Callable<T> work, java.util.function.Consumer<T> onSuccess, String message, String errorMessage) {
-        
-        if (busy) {
-            return;
-        }
-        busy = true;
-        updateButtons();
-        status.setText("Loading…");
-        new SwingWorker<T, Void>() {
-            @Override
-            protected T doInBackground() throws Exception {
-                return work.call();
-            }
-            @Override
-            protected void done() {
-                busy = false;
-                try {
-                    T result = get();
-                    status.setText(message);
-                    onSuccess.accept(result);
-                } catch (InterruptedException exception) {
-                    Thread.currentThread().interrupt();
-                    status.setText("Operation interrupted.");
-                } catch (ExecutionException exception) {
-                    exception.getCause().printStackTrace();
-                    status.setText(exception.getCause() instanceof IllegalStateException
-                            ? exception.getCause().getMessage() : errorMessage);
-                } finally {
-                    updateButtons();
-                }
-            }
-        }.execute();
     }
 
     private void showCalendarPopup(YearMonth month, Set<LocalDate> completedDays) {
@@ -523,19 +479,22 @@ public class HomePanel extends JPanel{
     private void openCalendar() {
         for (DrinkGoal goal : goals) {
             if ("Water".equals(goal.getBeverage().getName())) {
-
-                YearMonth month = YearMonth.now();
-                int targetMl = goal.getTargetMl();
-
-                run(
-                    () -> databaseManagerHome.getCompletedWaterDays(username, month.atDay(1), targetMl),
-
-                    completedDays -> showCalendarPopup(month, completedDays), "", "Could not load the calendar.");
-
+                loadCalendar(YearMonth.now(), goal.getTargetMl());
                 return;
             }
         }
+    }
 
-        JOptionPane.showMessageDialog(this, "Your water goal has not loaded yet.");
+    private void loadCalendar(YearMonth month, int targetMl) {
+        try {
+            Set<LocalDate> completedDays = databaseManagerHome.getCompletedWaterDays(
+                    username, month.atDay(1), targetMl
+            );
+
+            status.setText("");
+            showCalendarPopup(month, completedDays);
+        } catch (SQLException exception) {
+            status.setText("Could not load the calendar.");
+        }
     }
 }
