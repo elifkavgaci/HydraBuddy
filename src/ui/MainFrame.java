@@ -39,7 +39,7 @@ public class MainFrame extends JFrame {
         // LoginPanel myLogin = new LoginPanel(this);
         // mainPanel.add(myLogin, LOGIN);
     
-        // CreateAccountPanel myCreateAccountPanel = new CreateAccountPanel();
+        // CreateAccountPanel myCreateAccountPanel = new CreateAccountPanel(this);
         // mainPanel.add(myCreateAccountPanel, REGISTER);
 
         // TestPanel myTestPanel = new TestPanel();

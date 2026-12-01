@@ -1,9 +1,13 @@
 package ui;
 
 import database.*;
+import model.User;
+
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+
+import javax.mail.MessagingException;
 import javax.swing.*;
 
 
@@ -24,7 +28,17 @@ public class CreateAccountPanel extends JPanel {
     private JPanel createAccPanel;
     private JPanel verifyPanel;
 
-    public CreateAccountPanel(){
+    private final UserDAO userDAO = new UserDAO();
+    private String expectedCode;
+    private String pendingEmail;
+    private String pendingUsername;
+    private String pendingPassword;
+
+    private final MainFrame mainFrame;
+
+    public CreateAccountPanel(MainFrame mainFrame){
+
+        this.mainFrame = mainFrame;
         //first assign the images
         createIcon = new ImageIcon("src/ui/images/createaccount.png");
         verifyIcon = new ImageIcon("src/ui/images/verify.png");
@@ -113,16 +127,22 @@ public class CreateAccountPanel extends JPanel {
 
                 //TODOS!!: also check if this email is already registered or the username is already in use. if not send 4 
                 // digit code to the email. DONT CREATE NEW USER YET
-                String userEmail = emailField.getText().trim();
-                String code = EmailService.generateCode();
+
+                if (userDAO.isUserExists(email, username)) {
+                    JOptionPane.showMessageDialog(CreateAccountPanel.this, "This email or username is already in use!");
+                    return;
+                }
+
+                expectedCode = EmailService.generateCode();
+                pendingEmail = email;
+                pendingUsername = username;
+                pendingPassword = password;
 
                 try {
-                    EmailService.sendVerificationCode(userEmail, code);
-                    // Kodu burada veritabanına (SQLite) kaydet veya bir değişkende tut
-                    
-                } catch (Exception e1) {
+                    EmailService.sendVerificationCode(email, expectedCode);
+                } catch (MessagingException e1) {
+                    // TODO Auto-generated catch block
                     e1.printStackTrace();
-                    
                 }
 
                 createAccPanel.setVisible(false);
@@ -137,12 +157,16 @@ public class CreateAccountPanel extends JPanel {
             @Override
             public void actionPerformed(ActionEvent e) {
                String code = codeVerify.getText().trim();
-               if(code.equals("todo")){//TODO: IF CODE AND THE ONE USER ENTERED DOESNT MATCH
-                JOptionPane.showMessageDialog(CreateAccountPanel.this, "Incorrect code");
-                return;
-               }
+                if (expectedCode == null || !code.equals(expectedCode)) {
+                    JOptionPane.showMessageDialog(CreateAccountPanel.this, "Incorrect code!");
+                    return;
+                }
 
-               //todo: create new user and add them to database.
+                if (userDAO.registerUser(pendingEmail, pendingUsername, pendingPassword)) {
+                    User newUser = userDAO.loginUser(pendingEmail, pendingPassword);
+                    mainFrame.setCurrentUser(newUser);
+                    mainFrame.showScreen(MainFrame.TEST);
+                }
                //mainFrame.showPanel(test)
             }
         });
