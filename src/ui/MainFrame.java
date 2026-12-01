@@ -24,6 +24,7 @@ public class MainFrame extends JFrame {
     public static final String LEADERBOARD = "LEADERBOARD";
 
     private final ProfilePanel myProfile;
+    private JPanel sidebar;
 
     public MainFrame() throws SQLException {
         setTitle("HydraBuddy");
@@ -36,16 +37,16 @@ public class MainFrame extends JFrame {
         cardLayout = new CardLayout();
         mainPanel = new JPanel(cardLayout);
 
-        // LoginPanel myLogin = new LoginPanel(this);
-        // mainPanel.add(myLogin, LOGIN);
+        LoginPanel myLogin = new LoginPanel(this);
+        mainPanel.add(myLogin, LOGIN);
     
-        // CreateAccountPanel myCreateAccountPanel = new CreateAccountPanel(this);
-        // mainPanel.add(myCreateAccountPanel, REGISTER);
+        CreateAccountPanel myCreateAccountPanel = new CreateAccountPanel(this);
+        mainPanel.add(myCreateAccountPanel, REGISTER);
 
-        // TestPanel myTestPanel = new TestPanel();
-        // mainPanel.add(myTestPanel, TEST);
+        TestPanel myTestPanel = new TestPanel();
+        mainPanel.add(myTestPanel, TEST);
 
-        HomePanel myHomePanel = new HomePanel("elif@test.com", new DatabaseManagerHome(DatabaseManager::getConnection));
+        HomePanel myHomePanel = new HomePanel("Elif", new DatabaseManagerHome(DatabaseManager::getConnection));
         mainPanel.add(myHomePanel, DASHBOARD);
 
         myProfile = new ProfilePanel(this, socialDAO);
@@ -54,14 +55,14 @@ public class MainFrame extends JFrame {
         //ShopPanel myShopPanel = ShopPanel.createShopPanel(currentUser);
         //mainPanel.add(myShopPanel, SHOP);
 
-        //mainPanel.add(createPlaceholder("Calendar Screen"), CALENDAR);
-        
-        
-
         setLayout(new BorderLayout());
-        add(createSidebar(), BorderLayout.WEST);
+
+        sidebar = createSidebar();
+        add(sidebar, BorderLayout.WEST);
+
         add(mainPanel, BorderLayout.CENTER);
-        showScreen(DASHBOARD);
+
+        showScreen(LOGIN);
     }
 
     private JPanel createPlaceholder(String text) {
@@ -71,13 +72,22 @@ public class MainFrame extends JFrame {
     }
 
     public void showScreen(String screenName) {
-        try {
-            cardLayout.show(mainPanel, screenName);
-        } catch (Exception e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
-        }
+
+    cardLayout.show(mainPanel, screenName);
+
+    if (screenName.equals(LOGIN) ||
+        screenName.equals(REGISTER) ||
+        screenName.equals(TEST)) {
+
+        sidebar.setVisible(false);
+
+    } else {
+        sidebar.setVisible(true);
     }
+
+    revalidate();
+    repaint();
+}
 
     public User getCurrentUser() {
         return currentUser;
@@ -92,6 +102,7 @@ public class MainFrame extends JFrame {
         sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
         sidebar.setBackground(Theme.CARD_WHITE);
         sidebar.setPreferredSize(new Dimension(Theme.SIDEBAR_WIDTH, 0));
+
 
         JButton homeBtn = new JButton("🏠");
         homeBtn.setFont(Theme.regular(26f));
