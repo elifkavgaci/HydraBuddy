@@ -172,7 +172,7 @@ public class ShopPanel extends JPanel {
 
         public CharacterCanvas() {
             setOpaque(false);
-            ImageIcon rawPodium = new ImageIcon("resources/podium.png");
+            ImageIcon rawPodium = new ImageIcon("src/ui/images/podium.png");
             podiumImg = rawPodium.getImage();
         }
 
@@ -265,19 +265,19 @@ protected void paintComponent(Graphics g) {
         ArrayList<String> allItemNames = shopDAO.getOwnedItems(userEmail); 
 
         ArrayList<Avatar> avatars = new ArrayList<>();
-        Avatar cat = new Avatar("Cat", "ui/images/cat.png", 0, new ArrayList<>(), 0.42, 0.14, 0.43, 0.56);
+        Avatar cat = new Avatar("Cat", "src/ui/images/cat.png", 0, new ArrayList<>(), 0.42, 0.14, 0.43, 0.56);
         cat.setOwned(true);
         avatars.add(cat);
-        avatars.add(new Avatar("Dog", "ui/images/dog.png", 30, new ArrayList<>(), 0.50, 0.19, 0.50, 0.55));
+        avatars.add(new Avatar("Dog", "src/ui/images/dog.png", 30, new ArrayList<>(), 0.50, 0.19, 0.50, 0.55));
         avatars.add(new Avatar("Chick", "ui/images/chick.png", 40, new ArrayList<>(), 0.50, 0.42, 0.50, 0.61));
 
         ArrayList<Accessory> headItems = new ArrayList<>();
-        headItems.add(new Accessory("Top Hat", "ui/images/tophat.png", 15, "HEAD"));
-        headItems.add(new Accessory("Crown", "ui/images/crown.png", 35, "HEAD"));
+        headItems.add(new Accessory("Top Hat", "src/ui/images/tophat.png", 15, "HEAD"));
+        headItems.add(new Accessory("Crown", "src/ui/images/crown.png", 35, "HEAD"));
 
         ArrayList<Accessory> lowerItems = new ArrayList<>();
-        lowerItems.add(new Accessory("Red Tie", "ui/images/tie.png", 10, "LOWER"));
-        lowerItems.add(new Accessory("Bow Tie", "ui/images/bowtie.png", 20, "LOWER"));
+        lowerItems.add(new Accessory("Red Tie", "src/ui/images/tie.png", 10, "LOWER"));
+        lowerItems.add(new Accessory("Bow Tie", "src/ui/images/bowtie.png", 20, "LOWER"));
         
         ArrayList<String> ownedNames = shopDAO.getOwnedItems(userEmail);
         for (Avatar a : avatars) {
