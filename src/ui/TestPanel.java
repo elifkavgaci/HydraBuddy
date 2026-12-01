@@ -103,11 +103,30 @@ public class TestPanel extends JPanel{
         createActivityButtons();
         createRecommend();
 
+        positionNextButton();
+        addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentResized(java.awt.event.ComponentEvent e) {
+                positionNextButton();
+                allPagesPanel.setBounds(0, 0, getWidth(), getHeight());
+                allPagesPanel.revalidate();
+                repaint();
+            }
+        });
+
         this.add(nextButton);
         this.add(allPagesPanel);
         this.setComponentZOrder(nextButton, 0);//so that next button always stay above the panels.
         
 
+    }
+    private void positionNextButton() {
+        int w = getWidth() > 0 ? getWidth() : getPreferredSize().width;
+        int btnW = 160;
+        int btnH = 56;
+        int margin = 20;
+
+        nextButton.setBounds(w - btnW - margin, margin, btnW, btnH);
     }
     @Override
     protected void paintComponent(Graphics g){
