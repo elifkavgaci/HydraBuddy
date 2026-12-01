@@ -46,6 +46,7 @@ public class LoginPanel extends JPanel{
                 return;
             }
 
+
             User user = userDAO.loginUser(loginInput, password);
             if (user == null) {
                 JOptionPane.showMessageDialog(this, "Invalid username/email or password!");
@@ -53,6 +54,7 @@ public class LoginPanel extends JPanel{
             }
 
             aThis.setCurrentUser(user);
+            aThis.loadUserScreens();
             aThis.showScreen(MainFrame.DASHBOARD);
         });
         
