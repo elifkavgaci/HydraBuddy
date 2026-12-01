@@ -73,10 +73,10 @@ public class LoginPanel extends JPanel{
 
     @Override
     public void doLayout() {
-        setScaledBounds(usernamefield, 320, 292, 400, 57);
-        setScaledBounds(passwordfield, 320, 350, 400, 57);
-        setScaledBounds(enterbutton, 470, 420, 100, 50);
-        setScaledBounds(createButton, 426, 480, 190, 70);
+        setScaledBounds(usernamefield, 320, 292, 400, 45);
+        setScaledBounds(passwordfield, 320, 350, 400, 45);
+        setScaledBounds(enterbutton, 470, 420, 100, 45);
+        setScaledBounds(createButton, 426, 480, 190, 55);
     }
 
     private void setScaledBounds(Component component, int x, int y, int width, int height) {
