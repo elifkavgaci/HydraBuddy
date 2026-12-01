@@ -128,4 +128,22 @@ public class UserDAO {
             return false;
         }
     }
+
+    public static boolean changePassword(String email, String newPassword) throws SQLException {
+        Connection conn = DatabaseManager.getConnection();
+        String sql = "UPDATE users SET password_hash = ? WHERE email = ?";
+        PreparedStatement stmt = conn.prepareStatement(sql);
+        stmt.setString(1, hashPassword(newPassword));
+        stmt.setString(2, email);
+
+        int rowsAffected = stmt.executeUpdate();
+        stmt.close();
+        conn.close();
+
+        if (rowsAffected > 0) {
+            return true;
+        } else {
+            return false;
+        }
+    }
 }
