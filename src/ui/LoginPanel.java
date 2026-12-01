@@ -7,6 +7,8 @@ import model.User;
 import database.*;
 
 public class LoginPanel extends JPanel{
+    private static final int DESIGN_WIDTH = 1000;
+    private static final int DESIGN_HEIGHT = 670;
     
     private JTextField usernamefield;
     private JTextField passwordfield;
@@ -20,7 +22,7 @@ public class LoginPanel extends JPanel{
         backgroundImage = icon.getImage();
 
         setLayout(null);
-        setPreferredSize(new Dimension(backgroundImage.getHeight(this),backgroundImage.getWidth(this)));
+        setPreferredSize(new Dimension(DESIGN_WIDTH, DESIGN_HEIGHT));
 
         usernamefield = new PlaceHolderTextField("Username/Email");
         passwordfield = new PlaceHolderTextField("Password");
@@ -67,13 +69,25 @@ public class LoginPanel extends JPanel{
         this.add(enterbutton);
         this.add(createButton);
 
-        //position of text fields and buttons
-        int width = backgroundImage.getWidth(this);
-        int heigth = backgroundImage.getHeight(this);
-        usernamefield.setBounds(320, 292, 400, 57);
-        passwordfield.setBounds(320,350, 400,57);
-        enterbutton.setBounds(470,420,100,50);
-        createButton.setBounds(426,480,190,70);
+    }
+
+    @Override
+    public void doLayout() {
+        setScaledBounds(usernamefield, 320, 292, 400, 57);
+        setScaledBounds(passwordfield, 320, 350, 400, 57);
+        setScaledBounds(enterbutton, 470, 420, 100, 50);
+        setScaledBounds(createButton, 426, 480, 190, 70);
+    }
+
+    private void setScaledBounds(Component component, int x, int y, int width, int height) {
+        double scaleX = getWidth() / (double) DESIGN_WIDTH;
+        double scaleY = getHeight() / (double) DESIGN_HEIGHT;
+        component.setBounds(
+                (int) Math.round(x * scaleX),
+                (int) Math.round(y * scaleY),
+                (int) Math.round(width * scaleX),
+                (int) Math.round(height * scaleY)
+        );
     }
 
     @Override

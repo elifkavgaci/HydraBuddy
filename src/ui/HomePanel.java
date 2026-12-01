@@ -15,7 +15,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ExecutionException;
 import javax.swing.*;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
@@ -25,9 +24,8 @@ import java.util.Set;
 public class HomePanel extends JPanel {
     private final String username;
     private final DatabaseManagerHome databaseManagerHome;
-    private final ImageIcon backgroundImage = loadIcon("/ui/images/hydrabuddyBackground.jpg");
+    private final ImageIcon backgroundImage = loadIcon("/ui/images/background.jpg");
     private final JLabel image = new JLabel("", SwingConstants.CENTER);
-    private final JLabel beverageName = new JLabel("Water");
     private final JProgressBar progress = new JProgressBar();
     private final JLabel status = new JLabel(" ");
     private final JButton previous = new JButton("‹");
@@ -40,7 +38,6 @@ public class HomePanel extends JPanel {
     private final JLabel title = new JLabel("YOUR GOAL");
     private List<DrinkGoal> goals = new ArrayList<>();
     private int selected;
-    private int waterStreak;
     private boolean busy;
 
     //Constructor
@@ -58,11 +55,10 @@ public class HomePanel extends JPanel {
         add.addActionListener(event -> addDrink());
         addLimit.addActionListener(event -> createLimit());
         calendar.addActionListener(event -> openCalendar());
-        updateButtons();
         refresh();
     }
 
-    //The panel for 
+    //The panel for the progress bar on top
     private JPanel createGoalPanel() {
         JPanel panel = new JPanel(new GridBagLayout());
         panel.setOpaque(false);
@@ -77,8 +73,8 @@ public class HomePanel extends JPanel {
         position.fill = GridBagConstraints.HORIZONTAL;
         //The white rectangle background for the bar
         JPanel bar = new JPanel(new BorderLayout());
-        bar.setOpaque(false);
-        progress.setPreferredSize(new Dimension(340, 28));
+        bar.setOpaque(true);
+        progress.setPreferredSize(new Dimension(350, 30));
         progress.setStringPainted(true);
         progress.setForeground(new Color(38, 166, 224));
         progress.setBackground(Color.WHITE);
@@ -120,14 +116,12 @@ public class HomePanel extends JPanel {
         JPanel character = new JPanel(new BorderLayout());
         character.setOpaque(false);
 
-        setAvatar(loadIcon("/avatar.png"));
+        resetAvatar();
         character.add(avatar, BorderLayout.CENTER);
 
         JPanel drink = new JPanel(new BorderLayout());
         drink.setOpaque(false);
         drink.add(image, BorderLayout.CENTER);
-        beverageName.setHorizontalAlignment(SwingConstants.CENTER);
-        drink.add(beverageName, BorderLayout.SOUTH);
         character.add(drink, BorderLayout.WEST);
         panel.add(character, position);
         panel.add(next, position);
@@ -152,6 +146,10 @@ public class HomePanel extends JPanel {
         panel.add(status, BorderLayout.SOUTH);
 
         return panel;
+    }
+
+    void resetAvatar() {
+        setAvatar(loadIcon("/ui/images/avatar.png"));
     }
 
     public void setAvatar(ImageIcon icon) {
@@ -269,19 +267,14 @@ public class HomePanel extends JPanel {
                 selectedIndex = waterIndex;
             }
             LocalDate today = LocalDate.now();
-            DrinkGoal waterGoal = loadedGoals.get(waterIndex);
             Beverage beverage = loadedGoals.get(selectedIndex).getBeverage();
 
             int total = databaseManagerHome.getDailyTotalMl(username, today, beverage);
-            int streak = databaseManagerHome.getWaterStreak(username, today, waterGoal.getTargetMl());
             goals = loadedGoals;
             selected = selectedIndex;
-            waterStreak = streak;
             render(total);
         } catch (SQLException exception) {
             exception.printStackTrace();
-        } finally {
-            updateButtons();
         }
     }
 
@@ -295,7 +288,6 @@ public class HomePanel extends JPanel {
             progress.setForeground(new Color(38, 166, 224));
         }
         Beverage beverage = goal.getBeverage();
-        beverageName.setText(beverage.getName());
         ImageIcon icon;
         if (beverage.getImg() == null || beverage.getImg().isBlank()) {
             icon = null;
@@ -358,31 +350,27 @@ public class HomePanel extends JPanel {
     }
 
     private Integer askAmount(String prompt) {
-        String input = JOptionPane.showInputDialog(this, prompt);
-        if (input == null) {
-            return null;
-        }
-        try {
-            int amount = Integer.parseInt(input.trim());
-            if (amount > 0) {
-                return amount;
+        while (true) {
+            String input = JOptionPane.showInputDialog(this, prompt);
+            if (input == null) {
+                return null;
             }
-        } catch (NumberFormatException ignored) {
 
+            try {
+                int amount = Integer.parseInt(input.trim());
+                if (amount > 0) {
+                    return amount;
+                }
+            } catch (NumberFormatException ignored) {
+                // Show the same message for malformed and out-of-range values.
+            }
+
+            JOptionPane.showMessageDialog(this, "Enter a positive whole number in mL.",
+                    "Invalid amount", JOptionPane.ERROR_MESSAGE);
         }
-        status.setText("Enter a positive whole number.");
-        return null;
     }
 
-    private void updateButtons() {
-        previous.setEnabled(!busy && goals.size() > 1);
-        next.setEnabled(!busy && goals.size() > 1);
-        add.setEnabled(!busy && !goals.isEmpty());
-        addLimit.setEnabled(!busy && !goals.isEmpty());
-        calendar.setEnabled(!busy && !goals.isEmpty());
-    }
-
-    private void showCalendarPopup(YearMonth month, Set<LocalDate> completedDays) {
+    private void showCalendarPopup(YearMonth month, Set<LocalDate> completedDays, String streakText) {
         JDialog dialog = new JDialog(
                 SwingUtilities.getWindowAncestor(this),
                 "Water Calendar",
@@ -400,7 +388,7 @@ public class HomePanel extends JPanel {
         JLabel streakTitle = new JLabel("YOUR STREAK COUNT 💧");
         streakTitle.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 20));
 
-        JLabel streakCount = new JLabel(String.valueOf(waterStreak), SwingConstants.CENTER);
+        JLabel streakCount = new JLabel(streakText, SwingConstants.CENTER);
         streakCount.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 24));
         streakCount.setOpaque(true);
         streakCount.setBackground(Color.WHITE);
@@ -467,24 +455,25 @@ public class HomePanel extends JPanel {
     }
 
     private void openCalendar() {
-        for (DrinkGoal goal : goals) {
-            if ("Water".equals(goal.getBeverage().getName())) {
-                loadCalendar(YearMonth.now(), goal.getTargetMl());
-                return;
-            }
-        }
-    }
-
-    private void loadCalendar(YearMonth month, int targetMl) {
+        LocalDate today = LocalDate.now();
+        YearMonth month = YearMonth.from(today);
         try {
-            Set<LocalDate> completedDays = databaseManagerHome.getCompletedWaterDays(
-                    username, month.atDay(1), targetMl
-            );
+            for (DrinkGoal goal : databaseManagerHome.getDrinkGoals(username)) {
+                if ("Water".equals(goal.getBeverage().getName())) {
+                    int targetMl = goal.getTargetMl();
+                    Set<LocalDate> completedDays = databaseManagerHome.getCompletedWaterDays(
+                            username, month.atDay(1), targetMl);
+                    int streak = databaseManagerHome.getWaterStreak(username, today, targetMl);
+                    showCalendarPopup(month, completedDays, String.valueOf(streak));
+                    return;
+                }
+            }
 
-            status.setText("");
-            showCalendarPopup(month, completedDays);
+            showCalendarPopup(month, Set.of(), "—");
         } catch (SQLException exception) {
-            status.setText("Could not load the calendar.");
+            exception.printStackTrace();
+            JOptionPane.showMessageDialog(this, "Could not load the calendar.",
+                    "Calendar error", JOptionPane.ERROR_MESSAGE);
         }
     }
 }
