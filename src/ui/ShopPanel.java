@@ -174,29 +174,45 @@ public class ShopPanel extends JPanel {
         }
 
         @Override
-        protected void paintComponent(Graphics g) {
-            super.paintComponent(g);
-            Graphics2D g2d = (Graphics2D) g;
+protected void paintComponent(Graphics g) {
+    super.paintComponent(g);
+    Graphics2D g2d = (Graphics2D) g;
 
-            int cx = getWidth() / 2;
-            int cy = getHeight() / 2;
+    int cx = getWidth() / 2;
+    int cy = getHeight() / 2;
 
-            if (podiumImg != null) {
-                g2d.drawImage(podiumImg, cx - 180, cy + 75, 360, 105, null);
-            }
-            if (activeAvatar != null && activeAvatar.getImage() != null) {
-                Image avatarImg = new ImageIcon(activeAvatar.getImage()).getImage();
-                g2d.drawImage(avatarImg, cx - 110, cy - 95, 220, 230, null);
-            }
-            if (equippedLower != null && equippedLower.getImage() != null) {
-                Image lowerImg = new ImageIcon(equippedLower.getImage()).getImage();
-                g2d.drawImage(lowerImg, cx - 50, cy + 15, 100, 100, null);
-            }
-            if (equippedHead != null && equippedHead.getImage() != null) {
-                Image headImg = new ImageIcon(equippedHead.getImage()).getImage();
-                g2d.drawImage(headImg, cx - 50, cy - 180, 100, 105, null);
-            }
+    if (podiumImg != null) {
+        g2d.drawImage(podiumImg, cx - 180, cy + 75, 360, 105, null);
+    }
+
+    if (activeAvatar != null && activeAvatar.getImage() != null) {
+        Image avatarImg = new ImageIcon(activeAvatar.getImage()).getImage();
+
+        int avatarW = 220;
+        int avatarH = 230;
+        int avatarX = cx - (avatarW / 2);
+        int avatarY = cy - 95;
+        g2d.drawImage(avatarImg, avatarX, avatarY, avatarW, avatarH, null);
+
+        if (equippedLower != null && equippedLower.getImage() != null) {
+            Image lowerImg = new ImageIcon(equippedLower.getImage()).getImage();
+            int lowerW = 80;
+            int lowerH = 80;
+            int lowerX = avatarX + (int)(avatarW * activeAvatar.getLowerAnchorX()) - (lowerW / 2);
+            int lowerY = avatarY + (int)(avatarH * activeAvatar.getLowerAnchorY()) - (lowerH / 2);
+            g2d.drawImage(lowerImg, lowerX, lowerY, lowerW, lowerH, null);
         }
+
+        if (equippedHead != null && equippedHead.getImage() != null) {
+            Image headImg = new ImageIcon(equippedHead.getImage()).getImage();
+            int headW = 100;
+            int headH = 105;
+            int headX = avatarX + (int)(avatarW * activeAvatar.getHeadAnchorX()) - (headW / 2);
+            int headY = avatarY + (int)(avatarH * activeAvatar.getHeadAnchorY()) - (int)(headH * 0.85);
+            g2d.drawImage(headImg, headX, headY, headW, headH, null);
+        }
+    }
+}
     }
     private JButton createItemButton(Item item, String type){
         JButton button = new JButton (); 
@@ -237,5 +253,4 @@ public class ShopPanel extends JPanel {
 
         return button;
     }
-    
 }

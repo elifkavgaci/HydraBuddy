@@ -47,7 +47,9 @@ public class MainFrame extends JFrame {
         mainPanel.add(createPlaceholder("Profile Screen"), PROFILE);
         mainPanel.add(createPlaceholder("Leaderboard Screen"), LEADERBOARD);
 
-        add(mainPanel);
+        setLayout(new BorderLayout());
+        add(createSidebar(), BorderLayout.WEST);
+        add(mainPanel, BorderLayout.CENTER);
         showScreen(LOGIN);
     }
 
@@ -73,4 +75,76 @@ public class MainFrame extends JFrame {
     public void setCurrentUser(User user) {
         this.currentUser = user;
     }
+
+    private JPanel createSidebar() {
+        JPanel sidebar = new JPanel();
+        sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
+        sidebar.setBackground(Theme.CARD_WHITE);
+        sidebar.setPreferredSize(new Dimension(Theme.SIDEBAR_WIDTH, 0));
+
+        JButton homeBtn = new JButton("🏠");
+        homeBtn.setFont(Theme.regular(26f));
+        homeBtn.setMaximumSize(new Dimension(Theme.SIDEBAR_WIDTH, 62));
+        homeBtn.setPreferredSize(new Dimension(Theme.SIDEBAR_WIDTH, 62));
+        homeBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
+        homeBtn.setFocusPainted(false);
+        homeBtn.setBorderPainted(false);
+        homeBtn.setOpaque(true);
+        homeBtn.setBackground(Theme.CARD_WHITE);
+
+        JButton shopBtn = new JButton("🚪");
+        shopBtn.setFont(Theme.regular(26f));
+        shopBtn.setMaximumSize(new Dimension(Theme.SIDEBAR_WIDTH, 62));
+        shopBtn.setPreferredSize(new Dimension(Theme.SIDEBAR_WIDTH, 62));
+        shopBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
+        shopBtn.setFocusPainted(false);
+        shopBtn.setBorderPainted(false);
+        shopBtn.setOpaque(true);
+        shopBtn.setBackground(Theme.CARD_WHITE);
+
+        JButton profileBtn = new JButton("👤");
+        profileBtn.setFont(Theme.regular(26f));
+        profileBtn.setMaximumSize(new Dimension(Theme.SIDEBAR_WIDTH, 62));
+        profileBtn.setPreferredSize(new Dimension(Theme.SIDEBAR_WIDTH, 62));
+        profileBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
+        profileBtn.setFocusPainted(false);
+        profileBtn.setBorderPainted(false);
+        profileBtn.setOpaque(true);
+        profileBtn.setBackground(Theme.CARD_WHITE);
+        profileBtn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+
+        homeBtn.addActionListener(e -> {
+            homeBtn.setBackground(Theme.SKY_BLUE);
+            shopBtn.setBackground(Theme.CARD_WHITE);
+            profileBtn.setBackground(Theme.CARD_WHITE);
+            showScreen(DASHBOARD);
+        });
+
+        shopBtn.addActionListener(e -> {
+            homeBtn.setBackground(Theme.CARD_WHITE);
+            shopBtn.setBackground(Theme.SKY_BLUE);
+            profileBtn.setBackground(Theme.CARD_WHITE);
+            showScreen(SHOP);
+        });
+
+        profileBtn.addActionListener(e -> {
+            homeBtn.setBackground(Theme.CARD_WHITE);
+            shopBtn.setBackground(Theme.CARD_WHITE);
+            profileBtn.setBackground(Theme.SKY_BLUE);
+            showScreen(PROFILE);
+        });
+
+        sidebar.add(Box.createVerticalStrut(16));
+        sidebar.add(homeBtn);
+        sidebar.add(Box.createVerticalStrut(12));
+        sidebar.add(shopBtn);
+        sidebar.add(Box.createVerticalStrut(12));
+        sidebar.add(profileBtn);
+        sidebar.add(Box.createVerticalGlue());
+
+        return sidebar;
 }
+    }
+
+
+
