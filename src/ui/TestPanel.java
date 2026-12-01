@@ -306,6 +306,7 @@ public class TestPanel extends JPanel{
             );
 
             if (saved) {
+                mainFrame.loadUserScreens();
                 mainFrame.showScreen(MainFrame.DASHBOARD);
             } else {
                 JOptionPane.showMessageDialog(this, "Could not save test results. Please try again.");

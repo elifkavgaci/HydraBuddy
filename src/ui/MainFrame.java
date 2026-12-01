@@ -83,21 +83,35 @@ public class MainFrame extends JFrame {
 
     public void setCurrentUser(User user) {
         this.currentUser = user;
-        if (user != null) {
+    }
+
+    public void loadUserScreens() {
+        if (currentUser == null) return;
+
+        try {
             HomePanel myHomePanel = new HomePanel(
-                user.getUsername(),
+                currentUser.getUsername(),
                 new DatabaseManagerHome(DatabaseManager::getConnection)
             );
             mainPanel.add(myHomePanel, DASHBOARD);
+        } catch (Exception e) {
+            System.err.println("HomePanel error:");
+            e.printStackTrace();
+        }
 
-            try {
-                ShopPanel myShopPanel = ShopPanel.createShopPanel(user);
-                mainPanel.add(myShopPanel, SHOP);
-            } catch (SQLException e) {
-                e.printStackTrace();
-            }
+        try {
+            ShopPanel myShopPanel = ShopPanel.createShopPanel(currentUser);
+            mainPanel.add(myShopPanel, SHOP);
+        } catch (Exception e) {
+            System.err.println("ShopPanel error:");
+            e.printStackTrace();
+        }
 
-            myProfile.loadProfile(user.getEmail(), user.getEmail());
+        try {
+            myProfile.loadProfile(currentUser.getEmail(), currentUser.getEmail());
+        } catch (Exception e) {
+            System.err.println("ProfilePanel error:");
+            e.printStackTrace();
         }
     }
 
