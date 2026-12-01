@@ -22,8 +22,11 @@ public class ShopPanel extends JPanel {
     private CharacterCanvas characterCanvas;
     private ImageIcon coinIcon;
     private JLabel balanceLabel;
+    private final String userEmail;
+    private final ShopDAO shopDAO = new ShopDAO();
 
-    public ShopPanel(Coin coins, Avatar initialAvatar, ArrayList<Accessory> headAccessories, ArrayList<Accessory> lowerAccessories, ArrayList<Avatar> avatars){
+    public ShopPanel(String userEmail, Coin coins, Avatar initialAvatar, ArrayList<Accessory> headAccessories, ArrayList<Accessory> lowerAccessories, ArrayList<Avatar> avatars){
+        this.userEmail = userEmail;
         this.coins = coins;
         this.activeAvatar = initialAvatar;
 
@@ -233,26 +236,36 @@ protected void paintComponent(Graphics g) {
             button.setText(item.getName() + " (" + item.getPrice() + ")");
         }
 
-        button.addActionListener(e -> {
+    button.addActionListener(e -> {
+        try {
             if (!item.isOwned()) {
-                if (!getCoins().spendCoins(item.getPrice())) {
+                boolean purchased = shopDAO.purchaseItem(userEmail, item.getName(), type, item.getPrice());
+                if (!purchased) {
                     JOptionPane.showMessageDialog(this, "Not enough coins!");
                     return;
                 }
+                getCoins().spendCoins(item.getPrice());
                 item.setOwned(true);
                 button.setText("OWNED");
             }
 
             if (type.equals("AVATAR")) {
                 activeAvatar = (Avatar) item;
+                shopDAO.updateSelectedAvatar(userEmail, item.getName());
             } else if (type.equals("HEAD")) {
                 equippedHead = (equippedHead == item) ? null : (Accessory) item;
+                shopDAO.setEquippedItem(userEmail, "HEAD", equippedHead != null ? equippedHead.getName() : null);
             } else {
                 equippedLower = (equippedLower == item) ? null : (Accessory) item;
+                shopDAO.setEquippedItem(userEmail, "LOWER", equippedLower != null ? equippedLower.getName() : null);
             }
 
             refresh();
-        });
+        } catch (SQLException ex) {
+            ex.printStackTrace();
+            JOptionPane.showMessageDialog(this, "Database error: " + ex.getMessage());
+        }
+    });
 
         return button;
     }
@@ -306,7 +319,7 @@ protected void paintComponent(Graphics g) {
             }
         }
 
-        ShopPanel myShoppanel = new ShopPanel(userCoins, initialAvatar, headItems, lowerItems, avatars);
+        ShopPanel myShoppanel = new ShopPanel(userEmail, userCoins, initialAvatar, headItems, lowerItems, avatars);
 
         ArrayList<String> selectedAccessories = shopDAO.getEquippedItems(userEmail);
         for (String accName : selectedAccessories) {
