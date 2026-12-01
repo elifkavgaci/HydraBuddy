@@ -58,17 +58,19 @@ public class SettingsDialog extends JDialog {
 
         RoundedButton passwordBtn = createSettingsButton("Change Password", PURPLE_BTN, 190);
         passwordBtn.addActionListener(e -> {
-           String newPassword = JOptionPane.showInputDialog(this, "Enter new password:");
+            String newPassword = JOptionPane.showInputDialog(this, "Enter new password:");
             if (newPassword != null && !newPassword.trim().isEmpty()) {
                 User currentUser = mainframe.getCurrentUser();
                 try {
-                    UserDAO.changePassword(currentUser.getEmail(), newPassword.trim());
+                    if (UserDAO.changePassword(currentUser.getEmail(), newPassword.trim())) {
+                        currentUser.changePassword(UserDAO.hashPassword(newPassword.trim()));
+                    }
                 } catch (SQLException e1) {
-                    // TODO Auto-generated catch block
                     e1.printStackTrace();
                 }
                 dispose();
-        }});
+            }
+        });
 
         RoundedButton logoutBtn = createSettingsButton("Log Out", PINK_BTN, 115);
         logoutBtn.addActionListener(e -> {

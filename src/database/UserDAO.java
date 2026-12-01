@@ -129,11 +129,11 @@ public class UserDAO {
         }
     }
 
-    public static boolean changePassword (String email, String newPassword) throws SQLException {
+    public static boolean changePassword(String email, String newPassword) throws SQLException {
         Connection conn = DatabaseManager.getConnection();
-        String sql = "UPDATE users SET password = ? WHERE email = ?";
+        String sql = "UPDATE users SET password_hash = ? WHERE email = ?";
         PreparedStatement stmt = conn.prepareStatement(sql);
-        stmt.setString(1, newPassword);
+        stmt.setString(1, hashPassword(newPassword));
         stmt.setString(2, email);
 
         int rowsAffected = stmt.executeUpdate();
