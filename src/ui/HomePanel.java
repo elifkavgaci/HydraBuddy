@@ -291,19 +291,21 @@ public class HomePanel extends JPanel {
     }
 
     private void addDrink() {
+        //Prompts the user to enter amount
         Integer amount = askAmount("Liquid amount (mL)");
         if (amount == null) {
             return;
         }
         Beverage beverage = goals.get(selected).getBeverage();
         DrinkRecord record = new DrinkRecord(beverage, amount, LocalDateTime.now());
+        //Save the drink record and refresh the dashboard
         loadDashboard(beverage.getName(), record, null);
     }
 
     private void createLimit() {
-        String option = (String) JOptionPane.showInputDialog(this, "Choose a beverage",
-                "Daily limit", JOptionPane.PLAIN_MESSAGE, null,
-                new String[]{"Coffee", "Tea", "Other"}, "Coffee");
+        // Prompt the user which beverage to set a limit for
+        String option = (String) JOptionPane.showInputDialog(this, "Choose a beverage", "Daily limit", 
+        JOptionPane.PLAIN_MESSAGE, null, new String[]{"Coffee", "Tea", "Other"}, "Coffee");
         if (option == null) {
             return;
         }
@@ -313,23 +315,25 @@ public class HomePanel extends JPanel {
         } else if ("Tea".equals(option)) {
             beverage = new Tea();
         } else {
+            //Ask for a custom name
             String name = JOptionPane.showInputDialog(this, "Beverage name");
             if (name == null) {
                 return;
             }
             name = name.trim();
-            if (name.isEmpty() || name.length() > 64
-                    || name.equalsIgnoreCase("Water")
-                    || name.equalsIgnoreCase("Coffee") || name.equalsIgnoreCase("Tea")) {
-                status.setText("Enter a distinct beverage name of 1–64 characters.");
+            //The custom name should be at most 30 characters
+            if (name.isEmpty() || name.length() > 30 || name.equalsIgnoreCase("Water") || name.equalsIgnoreCase("Coffee") || name.equalsIgnoreCase("Tea")) {
+                status.setText("Enter a distinct beverage name of 1-30 characters.");
                 return;
             }
             beverage = new Other(name, "");
         }
+        //Ask for the daily
         Integer amount = askAmount("Daily limit (mL)");
         if (amount == null) {
             return;
         }
+        //Mark the goal as a limit, save it, and refresh the dashboard
         DrinkGoal goal = new DrinkGoal(beverage, amount, true);
         loadDashboard(beverage.getName(), null, goal);
     }
