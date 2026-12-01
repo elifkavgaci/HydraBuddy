@@ -65,12 +65,6 @@ public class MainFrame extends JFrame {
         showScreen(LOGIN);
     }
 
-    private JPanel createPlaceholder(String text) {
-        JPanel panel = new JPanel(new GridBagLayout());
-        panel.add(new JLabel(text));
-        return panel;
-    }
-
     public void showScreen(String screenName) {
 
     cardLayout.show(mainPanel, screenName);
@@ -95,6 +89,22 @@ public class MainFrame extends JFrame {
 
     public void setCurrentUser(User user) {
         this.currentUser = user;
+        if (user != null) {
+            HomePanel myHomePanel = new HomePanel(
+                user.getUsername(),
+                new DatabaseManagerHome(DatabaseManager::getConnection)
+            );
+            mainPanel.add(myHomePanel, DASHBOARD);
+
+            try {
+                ShopPanel myShopPanel = ShopPanel.createShopPanel(user);
+                mainPanel.add(myShopPanel, SHOP);
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+
+            myProfile.loadProfile(user.getEmail(), user.getEmail());
+        }
     }
 
     private JPanel createSidebar() {
