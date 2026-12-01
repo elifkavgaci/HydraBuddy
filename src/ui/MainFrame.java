@@ -143,7 +143,7 @@ public class MainFrame extends JFrame {
             shopBtn.setBackground(Theme.CARD_WHITE);
             profileBtn.setBackground(Theme.SKY_BLUE);
             if(currentUser != null){
-                myProfile.loadProfile("test@mail", "test2@mail");
+                myProfile.loadProfile(currentUser.getEmail(), currentUser.getEmail());
             }
             this.showScreen(PROFILE);
         });

@@ -179,7 +179,7 @@ public class HomePanel extends JPanel {
 
     private static class RoundedButton extends JButton {
         private final boolean round;
-        private final ImageIcon bubbleImage = loadIcon("/bubble.png");
+        private final ImageIcon bubbleImage = loadIcon("/ui/images/bubble.png");
 
         RoundedButton(String text, boolean round) {
             super(text);
@@ -238,16 +238,6 @@ public class HomePanel extends JPanel {
             index = 0;
         }
         loadDashboard(goals.get(index).getBeverage().getName(), null, null);
-    }
-
-    private void loadDashboard(String name, DrinkRecord record, DrinkGoal newLimit) {
-        if (busy) {
-            return;
-        }
-        busy = true;
-        updateButtons();
-        status.setText("Loading...");
-        new DashboardWorker(name, record, newLimit).execute();
     }
 
     private void loadDashboard(String name, DrinkRecord record, DrinkGoal newLimit) {
