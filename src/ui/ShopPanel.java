@@ -27,7 +27,7 @@ public class ShopPanel extends JPanel {
         this.coins = coins;
         this.activeAvatar = initialAvatar;
 
-        coinIcon = loadScaledIcon("resources/coin.png", 16, 16);
+        coinIcon = loadScaledIcon("ui/images/coin.png", 16, 16);
 
         setLayout(new BorderLayout());
         setBackground(BG_BLUE);
@@ -272,12 +272,12 @@ protected void paintComponent(Graphics g) {
         avatars.add(new Avatar("Chick", "ui/images/chick.png", 40, new ArrayList<>(), 0.50, 0.42, 0.50, 0.61));
 
         ArrayList<Accessory> headItems = new ArrayList<>();
-        headItems.add(new Accessory("Top Hat", "ui/images/hat_top.png", 15, "HEAD"));
-        headItems.add(new Accessory("Crown", "ui/images/hat_crown.png", 35, "HEAD"));
+        headItems.add(new Accessory("Top Hat", "ui/images/tophat.png", 15, "HEAD"));
+        headItems.add(new Accessory("Crown", "ui/images/crown.png", 35, "HEAD"));
 
         ArrayList<Accessory> lowerItems = new ArrayList<>();
-        lowerItems.add(new Accessory("Red Tie", "ui/images/tie_red.png", 10, "LOWER"));
-        lowerItems.add(new Accessory("Bow Tie", "ui/images/tie_bow.png", 20, "LOWER"));
+        lowerItems.add(new Accessory("Red Tie", "ui/images/tie.png", 10, "LOWER"));
+        lowerItems.add(new Accessory("Bow Tie", "ui/images/bowtie.png", 20, "LOWER"));
         
         ArrayList<String> ownedNames = shopDAO.getOwnedItems(userEmail);
         for (Avatar a : avatars) {
