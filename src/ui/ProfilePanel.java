@@ -359,6 +359,49 @@ public class ProfilePanel extends JPanel {
         dialog.setVisible(true);
     }
 
+    // private JPanel createSidebar() {
+    //     JPanel sidebar = new JPanel();
+    //     sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
+    //     sidebar.setBackground(Color.WHITE);
+    //     sidebar.setPreferredSize(new Dimension(72, 0));
+
+    //     JButton homeBtn = createSidebarButton("🏠", false);
+    //     homeBtn.addActionListener(e -> {
+    //         if (mainFrame != null) mainFrame.showScreen(MainFrame.DASHBOARD);
+    //     });
+
+    //     JButton shopBtn = createSidebarButton("🚪", false);
+    //     shopBtn.addActionListener(e -> {
+    //         if (mainFrame != null) mainFrame.showScreen(MainFrame.SHOP);
+    //     });
+
+    //     JButton profileBtn = createSidebarButton("👤", true);
+    //     profileBtn.addActionListener(e -> loadProfile(viewerEmail, viewerEmail));
+
+    //     sidebar.add(Box.createVerticalStrut(16));
+    //     sidebar.add(homeBtn);
+    //     sidebar.add(Box.createVerticalStrut(12));
+    //     sidebar.add(shopBtn);
+    //     sidebar.add(Box.createVerticalStrut(12));
+    //     sidebar.add(profileBtn);
+    //     sidebar.add(Box.createVerticalGlue());
+
+    //     return sidebar;
+    // }
+
+    // private JButton createSidebarButton(String icon, boolean active) {
+    //     JButton btn = new JButton(icon);
+    //     btn.setFont(new Font("SansSerif", Font.PLAIN, 26));
+    //     btn.setMaximumSize(new Dimension(72, 62));
+    //     btn.setPreferredSize(new Dimension(72, 62));
+    //     btn.setAlignmentX(Component.CENTER_ALIGNMENT);
+    //     btn.setFocusPainted(false);
+    //     btn.setBorderPainted(false);
+    //     btn.setOpaque(true);
+    //     btn.setBackground(active ? SKY_BLUE : Color.WHITE);
+    //     btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+    //     return btn;
+    // }
 
     private JPanel createBadgeItem(String name, boolean unlocked) {
         JPanel item = new JPanel();
