@@ -344,39 +344,32 @@ public class HomePanel extends JPanel {
             if (input == null) {
                 return null;
             }
-
             try {
+                //Trim spaces and accept only positive integers
                 int amount = Integer.parseInt(input.trim());
                 if (amount > 0) {
                     return amount;
                 }
             } catch (NumberFormatException ignored) {
-                // Show the same message for malformed and out-of-range values.
-            }
-
-            JOptionPane.showMessageDialog(this, "Enter a positive whole number in mL.",
-                    "Invalid amount", JOptionPane.ERROR_MESSAGE);
+                //Use the same error message for invalid numbers and values
+                }
+            JOptionPane.showMessageDialog(this, "Enter a positive whole number in mL.", "Invalid amount", JOptionPane.ERROR_MESSAGE);
         }
     }
 
     private void showCalendarPopup(YearMonth month, Set<LocalDate> completedDays, String streakText) {
-        JDialog dialog = new JDialog(
-                SwingUtilities.getWindowAncestor(this),
-                "Water Calendar",
-                Dialog.ModalityType.APPLICATION_MODAL
-        );
+        //Creates a dialog with the title "Water Calendar"
+        JDialog dialog = new JDialog(SwingUtilities.getWindowAncestor(this), "Water Calendar", Dialog.ModalityType.APPLICATION_MODAL);
         dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
-
+        //Set the pop up window
         JPanel content = new JPanel(new BorderLayout(0, 12));
         content.setBackground(new Color(126, 192, 226));
         content.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
-
+        //Show the streak title on the left and the count on the right
         JPanel header = new JPanel(new BorderLayout());
         header.setOpaque(false);
-
         JLabel streakTitle = new JLabel("YOUR STREAK COUNT 💧");
         streakTitle.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 20));
-
         JLabel streakCount = new JLabel(streakText, SwingConstants.CENTER);
         streakCount.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 24));
         streakCount.setOpaque(true);
@@ -386,25 +379,24 @@ public class HomePanel extends JPanel {
         header.add(streakTitle, BorderLayout.WEST);
         header.add(streakCount, BorderLayout.EAST);
         content.add(header, BorderLayout.NORTH);
-
+        //Create the calendar panel and show the month and year
         JPanel calendarPanel = new JPanel(new BorderLayout(0, 8));
         calendarPanel.setBackground(Color.WHITE);
         calendarPanel.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
-
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH);
         JLabel monthTitle = new JLabel(month.format(formatter).toUpperCase(Locale.ENGLISH));
         monthTitle.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 26));
         calendarPanel.add(monthTitle, BorderLayout.NORTH);
-
+        //Add the weekday headings 
         JPanel weekdays = new JPanel(new GridLayout(1, 7));
         String[] names = {"SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"};
         for (String name : names) {
             weekdays.add(new JLabel(name, SwingConstants.CENTER));
         }
-
-        // Pazartesi 1, pazar 7. % 7 ile pazar ilk sütun olur.
+        //Map Sunday from 7 to 0 so it appears in the first column
         int firstColumn = month.atDay(1).getDayOfWeek().getValue() % 7;
         int daysInMonth = month.lengthOfMonth();
+        //Round up to fit the starting blanks and all days of the month
         int weeks = (firstColumn + daysInMonth + 6) / 7;
 
         JPanel days = new JPanel(new GridLayout(weeks, 7));
@@ -414,13 +406,13 @@ public class HomePanel extends JPanel {
             JPanel cell = new JPanel(new BorderLayout());
             cell.setBackground(Color.WHITE);
             cell.setBorder(BorderFactory.createLineBorder(new Color(195, 195, 195)));
-
+            //Convert the cell index to a day number and leave extra cells blank
             int day = i - firstColumn + 1;
             if (day >= 1 && day <= daysInMonth) {
                 JLabel number = new JLabel(String.valueOf(day));
                 number.setBorder(BorderFactory.createEmptyBorder(2, 4, 0, 0));
                 cell.add(number, BorderLayout.NORTH);
-
+                //Mark days when the user reaches the water goal
                 if (completedDays.contains(month.atDay(day))) {
                     JLabel drop = new JLabel("💧", SwingConstants.CENTER);
                     drop.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 24));
@@ -430,34 +422,35 @@ public class HomePanel extends JPanel {
 
             days.add(cell);
         }
-
+        //Place the weekday headings above the grid
         JPanel grid = new JPanel(new BorderLayout());
         grid.add(weekdays, BorderLayout.NORTH);
         grid.add(days, BorderLayout.CENTER);
         calendarPanel.add(grid, BorderLayout.CENTER);
         content.add(calendarPanel, BorderLayout.CENTER);
-
+        //Size the dialog to fit its content, center it over HomePanel, and show it
         dialog.setContentPane(content);
         dialog.pack();
         dialog.setLocationRelativeTo(this);
         dialog.setVisible(true);
     }
 
+    //Opens the water calendar for the current month
     private void openCalendar() {
         LocalDate today = LocalDate.now();
         YearMonth month = YearMonth.from(today);
         try {
+            //Find the user's water goal
             for (DrinkGoal goal : databaseManagerHome.getDrinkGoals(username)) {
                 if ("Water".equals(goal.getBeverage().getName())) {
                     int targetMl = goal.getTargetMl();
-                    Set<LocalDate> completedDays = databaseManagerHome.getCompletedWaterDays(
-                            username, month.atDay(1), targetMl);
+                    //Load the days the user met their goal and the current streak count
+                    Set<LocalDate> completedDays = databaseManagerHome.getCompletedWaterDays(username, month.atDay(1), targetMl);
                     int streak = databaseManagerHome.getWaterStreak(username, today, targetMl);
                     showCalendarPopup(month, completedDays, String.valueOf(streak));
                     return;
                 }
             }
-
             showCalendarPopup(month, Set.of(), "—");
         } catch (SQLException exception) {
             exception.printStackTrace();
