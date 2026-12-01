@@ -2,6 +2,11 @@ package ui;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+import database.UserDAO;
+
+import database.DatabaseManager;
+import model.User;
+
 import java.awt.*;
 
 public class SettingsDialog extends JDialog {
@@ -10,8 +15,8 @@ public class SettingsDialog extends JDialog {
     private static final Color PINK_BTN = new Color(255, 155, 155);
     private static final Color CLOSE_RED = new Color(255, 95, 120);
 
-    public SettingsDialog(Window owner, Runnable onRetakeTest, Runnable onChangePassword, Runnable onLogout) {
-        super(owner, "Settings", ModalityType.APPLICATION_MODAL);
+    public SettingsDialog(MainFrame mainframe) {
+        super(mainframe, "Settings", ModalityType.APPLICATION_MODAL);
 
         setUndecorated(true);
         setBackground(new Color(0, 0, 0, 0));
@@ -47,20 +52,24 @@ public class SettingsDialog extends JDialog {
 
         RoundedButton retakeBtn = createSettingsButton("Take the test again", GREEN_BTN, 200);
         retakeBtn.addActionListener(e -> {
+            mainframe.showScreen(MainFrame.TEST);
             dispose();
-            if (onRetakeTest != null) onRetakeTest.run();
+
         });
 
         RoundedButton passwordBtn = createSettingsButton("Change Password", PURPLE_BTN, 190);
         passwordBtn.addActionListener(e -> {
-            dispose();
-            if (onChangePassword != null) onChangePassword.run();
-        });
+           String newPassword = JOptionPane.showInputDialog(this, "Enter new password:");
+            if (newPassword != null && !newPassword.trim().isEmpty()) {
+                User currentUser = mainframe.getCurrentUser();
+                UserDAO.changePassword(currentUser.getEmail(), newPassword.trim());
+                dispose();
+        }});
 
         RoundedButton logoutBtn = createSettingsButton("Log Out", PINK_BTN, 115);
         logoutBtn.addActionListener(e -> {
+            mainframe.showScreen(MainFrame.LOGIN);
             dispose();
-            if (onLogout != null) onLogout.run();
         });
 
         buttonsPanel.add(retakeBtn);
@@ -74,7 +83,7 @@ public class SettingsDialog extends JDialog {
 
         setContentPane(root);
         setSize(330, 275);
-        setLocationRelativeTo(owner);
+        setLocationRelativeTo(mainframe);
     }
 
     private RoundedButton createSettingsButton(String text, Color color, int width) {
@@ -84,4 +93,5 @@ public class SettingsDialog extends JDialog {
         btn.setMaximumSize(new Dimension(width, 40));
         return btn;
     }
+
 }
