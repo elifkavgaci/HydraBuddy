@@ -1,12 +1,11 @@
 package database;
 
-import model.Comment;
-import model.Friend;
-import model.User;
-
 import java.sql.*;
 import java.time.*;
 import java.util.*;
+import model.Comment;
+import model.Friend;
+import model.User;
 
 public class SocialDAO {
 
@@ -287,4 +286,6 @@ public class SocialDAO {
             return false;
         }
     }
+
+        
 }

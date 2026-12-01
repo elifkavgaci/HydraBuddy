@@ -27,7 +27,7 @@ public class ShopPanel extends JPanel {
         this.coins = coins;
         this.activeAvatar = initialAvatar;
 
-        coinIcon = loadScaledIcon("resources/coin.png", 16, 16);
+        coinIcon = loadScaledIcon("ui/images/coin.png", 16, 16);
 
         setLayout(new BorderLayout());
         setBackground(BG_BLUE);
@@ -172,11 +172,11 @@ public class ShopPanel extends JPanel {
 
         public CharacterCanvas() {
             setOpaque(false);
-            ImageIcon rawPodium = new ImageIcon("resources/podium.png");
+            ImageIcon rawPodium = new ImageIcon("ui/images/podium.png");
             podiumImg = rawPodium.getImage();
         }
 
-        @Override
+@Override
 protected void paintComponent(Graphics g) {
     super.paintComponent(g);
     Graphics2D g2d = (Graphics2D) g;
