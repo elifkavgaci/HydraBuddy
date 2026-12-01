@@ -12,6 +12,9 @@ import javax.swing.*;
 
 
 public class CreateAccountPanel extends JPanel {
+    private static final int DESIGN_WIDTH = 1000;
+    private static final int DESIGN_HEIGHT = 670;
+
     private JTextField emailField;
     private JTextField usernameField;
     private JTextField passwordField;
@@ -44,15 +47,13 @@ public class CreateAccountPanel extends JPanel {
         verifyIcon = new ImageIcon("src/ui/images/verify.png");
 
         this.setLayout(null);
-        this.setPreferredSize(new Dimension(createIcon.getIconWidth(), createIcon.getIconHeight()));;
+        this.setPreferredSize(new Dimension(DESIGN_WIDTH, DESIGN_HEIGHT));
         createAccPanel = new JPanel(null);
         background = createIcon.getImage();
         createAccPanel.setOpaque(false);
-        createAccPanel.setBounds(0,0,createIcon.getIconWidth(), createIcon.getIconHeight());
         
         verifyPanel = new JPanel(null);
         verifyPanel.setOpaque(false);
-        verifyPanel.setBounds(0,0,verifyIcon.getIconWidth(), verifyIcon.getIconHeight());
         
 
         //save
@@ -68,14 +69,6 @@ public class CreateAccountPanel extends JPanel {
         createButton.setBorderPainted(false);
         createButton.setBackground(new Color(36,131,255));
         createButton.setForeground(Color.white);
-
-        //placing the textfields to the panel
-        emailField.setBounds(380,185,550,52);
-        usernameField.setBounds(380, 270, 550, 52);
-        passwordField.setBounds(380,360,550,52);
-        confirmPassworField.setBounds(380,456,550, 52);
-        createButton.setBounds(739,524,124,50);
-        
 
         createAccPanel.add(emailField);
         createAccPanel.add(usernameField);
@@ -95,8 +88,6 @@ public class CreateAccountPanel extends JPanel {
         verifyButton.setBackground(new Color(36,131,255));
         verifyButton.setForeground(Color.white);
 
-        codeVerify.setBounds(500,320,360,75);
-        verifyButton.setBounds(610,410,150,55);
         verifyPanel.add(codeVerify);
         verifyPanel.add(verifyButton);
 
@@ -172,6 +163,31 @@ public class CreateAccountPanel extends JPanel {
         });
 
 
+    }
+
+    @Override
+    public void doLayout() {
+        createAccPanel.setBounds(0, 0, getWidth(), getHeight());
+        verifyPanel.setBounds(0, 0, getWidth(), getHeight());
+
+        setScaledBounds(emailField, 380, 185, 550, 45);
+        setScaledBounds(usernameField, 380, 270, 550, 45);
+        setScaledBounds(passwordField, 380, 360, 550, 45);
+        setScaledBounds(confirmPassworField, 380, 456, 550, 45);
+        setScaledBounds(createButton, 739, 524, 124, 45);
+        setScaledBounds(codeVerify, 500, 320, 360, 75);
+        setScaledBounds(verifyButton, 610, 410, 150, 55);
+    }
+
+    private void setScaledBounds(Component component, int x, int y, int width, int height) {
+        double scaleX = getWidth() / (double) DESIGN_WIDTH;
+        double scaleY = getHeight() / (double) DESIGN_HEIGHT;
+        component.setBounds(
+                (int) Math.round(x * scaleX),
+                (int) Math.round(y * scaleY),
+                (int) Math.round(width * scaleX),
+                (int) Math.round(height * scaleY)
+        );
     }
 
     @Override
