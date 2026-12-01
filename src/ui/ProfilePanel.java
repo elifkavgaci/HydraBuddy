@@ -341,21 +341,8 @@ public class ProfilePanel extends JPanel {
         dialog.setVisible(true);
     }
 
-    private void openSettingsDialog() {
-        Window owner = SwingUtilities.getWindowAncestor(this);
-        SettingsDialog dialog = new SettingsDialog(
-                owner,
-                () -> {
-                    if (mainFrame != null) mainFrame.showScreen(MainFrame.TEST);
-                },
-                () -> JOptionPane.showMessageDialog(this, "Change Password screen coming soon!"),
-                () -> {
-                    if (mainFrame != null) {
-                        mainFrame.setCurrentUser(null);
-                        mainFrame.showScreen(MainFrame.LOGIN);
-                    }
-                }
-        );
+   private void openSettingsDialog() {
+        SettingsDialog dialog = new SettingsDialog(mainFrame);
         dialog.setVisible(true);
     }
 

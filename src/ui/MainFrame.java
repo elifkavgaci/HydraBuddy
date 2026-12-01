@@ -46,14 +46,8 @@ public class MainFrame extends JFrame {
         TestPanel myTestPanel = new TestPanel(this);
         mainPanel.add(myTestPanel, TEST);
 
-        HomePanel myHomePanel = new HomePanel("Elif", new DatabaseManagerHome(DatabaseManager::getConnection));
-        mainPanel.add(myHomePanel, DASHBOARD);
-
         myProfile = new ProfilePanel(this, socialDAO);
         mainPanel.add(myProfile, PROFILE);
-
-        //ShopPanel myShopPanel = ShopPanel.createShopPanel(currentUser);
-        //mainPanel.add(myShopPanel, SHOP);
 
         setLayout(new BorderLayout());
 
