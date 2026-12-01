@@ -1,8 +1,8 @@
 package ui;
 
-import javax.swing.*;
 import java.awt.*;
 import java.io.File;
+import javax.swing.*;
 
 public class Theme {
     public static final Color SKY_BLUE       = new Color(135, 198, 238);
@@ -13,8 +13,8 @@ public class Theme {
     public static final Color ACCENT_BLUE    = new Color(46, 134, 255);
     public static final Color RANK_GREEN     = new Color(34, 139, 34);
 
-    public static final Color BTN_GREEN      = new Color(149, 201, 149);
-    public static final Color BTN_PURPLE     = new Color(155, 155, 255);
+    public static final Color BTN_GREEN = new Color(149, 201, 149);
+    public static final Color BTN_PURPLE = new Color(155, 155, 255);
     public static final Color BTN_PINK       = new Color(255, 155, 155);
     public static final Color BTN_CLOSE_RED  = new Color(255, 95, 120);
     public static final Color BTN_DISABLED   = new Color(210, 210, 210);

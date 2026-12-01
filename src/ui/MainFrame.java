@@ -1,10 +1,11 @@
 package ui;
 
+import database.DatabaseManager;
+import database.DatabaseManagerHome;
+import database.SocialDAO;
 import java.awt.*;
 import javax.swing.*;
 import model.User;
-
-import database.*;
 
 
 public class MainFrame extends JFrame {
@@ -21,30 +22,36 @@ public class MainFrame extends JFrame {
     public static final String PROFILE = "PROFILE";
     public static final String LEADERBOARD = "LEADERBOARD";
 
+    private final ProfilePanel myProfile;
+
     public MainFrame() {
         setTitle("HydraBuddy");
         setSize(1000, 700);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
+        SocialDAO socialDAO = new SocialDAO();
+
 
         cardLayout = new CardLayout();
         mainPanel = new JPanel(cardLayout);
 
-        LoginPanel myLogin = new LoginPanel(this);
-        mainPanel.add(myLogin);
+        // LoginPanel myLogin = new LoginPanel(this);
+        // mainPanel.add(myLogin, LOGIN);
     
-        CreateAccountPanel myCreateAccountPanel = new CreateAccountPanel();
-        mainPanel.add(myCreateAccountPanel);
+        // CreateAccountPanel myCreateAccountPanel = new CreateAccountPanel();
+        // mainPanel.add(myCreateAccountPanel, REGISTER);
 
-        TestPanel myTestPanel = new TestPanel();
-        mainPanel.add(myTestPanel);
+        // TestPanel myTestPanel = new TestPanel();
+        // mainPanel.add(myTestPanel, TEST);
 
-        HomePanel myHomePanel = new HomePanel(currentUser.getUsername(), new DatabaseManagerHome(DatabaseManager::getConnection));
+        HomePanel myHomePanel = new HomePanel("nhr", new DatabaseManagerHome(DatabaseManager::getConnection));
+        mainPanel.add(myHomePanel, DASHBOARD);
 
-        mainPanel.add(createPlaceholder("Dashboard Screen"), DASHBOARD);
-        mainPanel.add(createPlaceholder("Calendar Screen"), CALENDAR);
+        myProfile = new ProfilePanel(this, socialDAO);
+        mainPanel.add(myProfile, PROFILE);
+
+        //mainPanel.add(createPlaceholder("Calendar Screen"), CALENDAR);
         mainPanel.add(createPlaceholder("Shop Screen"), SHOP);
-        mainPanel.add(createPlaceholder("Profile Screen"), PROFILE);
         mainPanel.add(createPlaceholder("Leaderboard Screen"), LEADERBOARD);
 
         setLayout(new BorderLayout());
@@ -59,7 +66,7 @@ public class MainFrame extends JFrame {
         return panel;
     }
 
-    public static void showScreen(String screenName) {
+    public void showScreen(String screenName) {
         try {
             cardLayout.show(mainPanel, screenName);
         } catch (Exception e) {
@@ -117,21 +124,24 @@ public class MainFrame extends JFrame {
             homeBtn.setBackground(Theme.SKY_BLUE);
             shopBtn.setBackground(Theme.CARD_WHITE);
             profileBtn.setBackground(Theme.CARD_WHITE);
-            showScreen(DASHBOARD);
+            this.showScreen(DASHBOARD);
         });
 
         shopBtn.addActionListener(e -> {
             homeBtn.setBackground(Theme.CARD_WHITE);
             shopBtn.setBackground(Theme.SKY_BLUE);
             profileBtn.setBackground(Theme.CARD_WHITE);
-            showScreen(SHOP);
+            this.showScreen(SHOP);
         });
 
         profileBtn.addActionListener(e -> {
             homeBtn.setBackground(Theme.CARD_WHITE);
             shopBtn.setBackground(Theme.CARD_WHITE);
             profileBtn.setBackground(Theme.SKY_BLUE);
-            showScreen(PROFILE);
+            if(currentUser != null){
+                myProfile.loadProfile("test@mail", "test2@mail");
+            }
+            this.showScreen(PROFILE);
         });
 
         sidebar.add(Box.createVerticalStrut(16));

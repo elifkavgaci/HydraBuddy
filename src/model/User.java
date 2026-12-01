@@ -17,7 +17,7 @@ public class User {
         this.passwordHash = passwordHash;
         userProfile = new Profile();
         myTest = new Test();
-        myCoins = new Coin(0);
+        myCoins = new Coin(20);
         this.calendar = new Calendar();
     }
 

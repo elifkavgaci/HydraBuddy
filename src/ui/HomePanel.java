@@ -1,33 +1,32 @@
 package ui;
 
-import model.DrinkGoal;
-import model.DrinkRecord;
-import model.Beverage;
-import model.Coffee;
-import model.Tea;
-import model.Other;
 import database.DatabaseManager;
 import database.DatabaseManagerHome;
-
 import java.awt.*;
 import java.net.URL;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.ExecutionException;
-import javax.swing.*;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.concurrent.ExecutionException;
+import javax.swing.*;
+import model.Beverage;
+import model.Coffee;
+import model.DrinkGoal;
+import model.DrinkRecord;
+import model.Other;
+import model.Tea;
 
 public class HomePanel extends JPanel{
     private record Dashboard(List<DrinkGoal> goals, int selected, int total, int streak){}
     private final String username;
     private DatabaseManagerHome databaseManagerHome = new DatabaseManagerHome(DatabaseManager::getConnection);
-    private final ImageIcon backgroundImage = loadIcon("/hydrabuddyBackground.jpg");
+    private final ImageIcon backgroundImage = loadIcon("/ui/images/hydrabuddyBackground.jpg");
     private final JLabel image = new JLabel("", SwingConstants.CENTER);
     private final JLabel beverageName = new JLabel("Water");
     private final JProgressBar progress = new JProgressBar();
@@ -193,7 +192,7 @@ public class HomePanel extends JPanel{
     //Creates the buttons acording to if they are rounded or not
     private static class RoundedButton extends JButton {
         private final boolean round;
-        private final ImageIcon bubbleImage = loadIcon("/bubble.png");
+        private final ImageIcon bubbleImage = loadIcon("ui/images/bubble.png");
         //Constructor
         RoundedButton(String text, boolean round) {
             super(text);
@@ -214,6 +213,8 @@ public class HomePanel extends JPanel{
 
         @Override
         protected void paintComponent(Graphics graphics) {
+            super.paintComponent(graphics);
+            
             Graphics2D paint = (Graphics2D) graphics.create();
             paint.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
             RenderingHints.VALUE_ANTIALIAS_ON);
@@ -244,7 +245,6 @@ public class HomePanel extends JPanel{
                 paint.fillRoundRect(0, 0, width, height, height, height);
             }
             paint.dispose();
-            super.paintComponent(graphics);
         }
     }
 

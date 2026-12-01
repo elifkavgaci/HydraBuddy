@@ -2,11 +2,6 @@ package ui;
 
 import database.SocialDAO;
 import database.SocialDAO.LeaderboardEntry;
-import model.Comment;
-import model.User;
-
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -15,6 +10,10 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import model.Comment;
+import model.User;
 
 public class ProfilePanel extends JPanel {
     private static final Color SKY_BLUE = new Color(135, 198, 238);
@@ -54,8 +53,6 @@ public class ProfilePanel extends JPanel {
 
         setLayout(new BorderLayout());
         setBackground(SKY_BLUE);
-
-        add(createSidebar(), BorderLayout.WEST);
 
         JPanel contentArea = new JPanel(new BorderLayout(0, 42));
         contentArea.setOpaque(false);
@@ -172,7 +169,8 @@ public class ProfilePanel extends JPanel {
         contentArea.add(commentsCard, BorderLayout.SOUTH);
         add(contentArea, BorderLayout.CENTER);
     }
-
+ 
+    // ?? why would you needn viewer email
     public void loadProfile(String viewerEmail, String profileOwnerEmail) {
         this.viewerEmail = viewerEmail;
         this.profileOwnerEmail = profileOwnerEmail;
@@ -361,49 +359,49 @@ public class ProfilePanel extends JPanel {
         dialog.setVisible(true);
     }
 
-    private JPanel createSidebar() {
-        JPanel sidebar = new JPanel();
-        sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
-        sidebar.setBackground(Color.WHITE);
-        sidebar.setPreferredSize(new Dimension(72, 0));
+    // private JPanel createSidebar() {
+    //     JPanel sidebar = new JPanel();
+    //     sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
+    //     sidebar.setBackground(Color.WHITE);
+    //     sidebar.setPreferredSize(new Dimension(72, 0));
 
-        JButton homeBtn = createSidebarButton("🏠", false);
-        homeBtn.addActionListener(e -> {
-            if (mainFrame != null) mainFrame.showScreen(MainFrame.DASHBOARD);
-        });
+    //     JButton homeBtn = createSidebarButton("🏠", false);
+    //     homeBtn.addActionListener(e -> {
+    //         if (mainFrame != null) mainFrame.showScreen(MainFrame.DASHBOARD);
+    //     });
 
-        JButton shopBtn = createSidebarButton("🚪", false);
-        shopBtn.addActionListener(e -> {
-            if (mainFrame != null) mainFrame.showScreen(MainFrame.SHOP);
-        });
+    //     JButton shopBtn = createSidebarButton("🚪", false);
+    //     shopBtn.addActionListener(e -> {
+    //         if (mainFrame != null) mainFrame.showScreen(MainFrame.SHOP);
+    //     });
 
-        JButton profileBtn = createSidebarButton("👤", true);
-        profileBtn.addActionListener(e -> loadProfile(viewerEmail, viewerEmail));
+    //     JButton profileBtn = createSidebarButton("👤", true);
+    //     profileBtn.addActionListener(e -> loadProfile(viewerEmail, viewerEmail));
 
-        sidebar.add(Box.createVerticalStrut(16));
-        sidebar.add(homeBtn);
-        sidebar.add(Box.createVerticalStrut(12));
-        sidebar.add(shopBtn);
-        sidebar.add(Box.createVerticalStrut(12));
-        sidebar.add(profileBtn);
-        sidebar.add(Box.createVerticalGlue());
+    //     sidebar.add(Box.createVerticalStrut(16));
+    //     sidebar.add(homeBtn);
+    //     sidebar.add(Box.createVerticalStrut(12));
+    //     sidebar.add(shopBtn);
+    //     sidebar.add(Box.createVerticalStrut(12));
+    //     sidebar.add(profileBtn);
+    //     sidebar.add(Box.createVerticalGlue());
 
-        return sidebar;
-    }
+    //     return sidebar;
+    // }
 
-    private JButton createSidebarButton(String icon, boolean active) {
-        JButton btn = new JButton(icon);
-        btn.setFont(new Font("SansSerif", Font.PLAIN, 26));
-        btn.setMaximumSize(new Dimension(72, 62));
-        btn.setPreferredSize(new Dimension(72, 62));
-        btn.setAlignmentX(Component.CENTER_ALIGNMENT);
-        btn.setFocusPainted(false);
-        btn.setBorderPainted(false);
-        btn.setOpaque(true);
-        btn.setBackground(active ? SKY_BLUE : Color.WHITE);
-        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        return btn;
-    }
+    // private JButton createSidebarButton(String icon, boolean active) {
+    //     JButton btn = new JButton(icon);
+    //     btn.setFont(new Font("SansSerif", Font.PLAIN, 26));
+    //     btn.setMaximumSize(new Dimension(72, 62));
+    //     btn.setPreferredSize(new Dimension(72, 62));
+    //     btn.setAlignmentX(Component.CENTER_ALIGNMENT);
+    //     btn.setFocusPainted(false);
+    //     btn.setBorderPainted(false);
+    //     btn.setOpaque(true);
+    //     btn.setBackground(active ? SKY_BLUE : Color.WHITE);
+    //     btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+    //     return btn;
+    // }
 
     private JPanel createBadgeItem(String name, boolean unlocked) {
         JPanel item = new JPanel();
@@ -474,4 +472,6 @@ public class ProfilePanel extends JPanel {
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         return btn;
     }
+
+
 }
