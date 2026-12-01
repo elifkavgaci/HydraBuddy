@@ -1,5 +1,7 @@
 package ui;
 
+import database.DatabaseManager;
+import database.DatabaseManagerHome;
 import database.SocialDAO;
 import java.awt.*;
 import java.sql.SQLException;
@@ -43,8 +45,8 @@ public class MainFrame extends JFrame {
         // TestPanel myTestPanel = new TestPanel();
         // mainPanel.add(myTestPanel, TEST);
 
-        // HomePanel myHomePanel = new HomePanel("nhr", new DatabaseManagerHome(DatabaseManager::getConnection));
-        // mainPanel.add(myHomePanel, DASHBOARD);
+         //HomePanel myHomePanel = new HomePanel("elif@test.com", new DatabaseManagerHome(DatabaseManager::getConnection));
+         //mainPanel.add(myHomePanel, DASHBOARD);
 
         myProfile = new ProfilePanel(this, socialDAO);
         mainPanel.add(myProfile, PROFILE);
@@ -53,13 +55,13 @@ public class MainFrame extends JFrame {
         mainPanel.add(myShopPanel, SHOP);
 
         //mainPanel.add(createPlaceholder("Calendar Screen"), CALENDAR);
-        mainPanel.add(createPlaceholder("Shop Screen"), SHOP);
-        mainPanel.add(createPlaceholder("Leaderboard Screen"), LEADERBOARD);
+        
+        
 
         setLayout(new BorderLayout());
         add(createSidebar(), BorderLayout.WEST);
         add(mainPanel, BorderLayout.CENTER);
-        showScreen(LOGIN);
+        showScreen(DASHBOARD);
     }
 
     private JPanel createPlaceholder(String text) {

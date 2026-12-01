@@ -120,8 +120,8 @@ public class CreateAccountPanel extends JPanel {
                     EmailService.sendVerificationCode(userEmail, code);
                     // Kodu burada veritabanına (SQLite) kaydet veya bir değişkende tut
                     
-                } catch (Exception e) {
-                    e.printStackTrace();
+                } catch (Exception e1) {
+                    e1.printStackTrace();
                     
                 }
 
