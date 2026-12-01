@@ -2,17 +2,21 @@ package ui;
 import java.awt.*;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import javax.swing.*;
+
+import database.ShopDAO;
 import model.Accessory;
 import model.Avatar;
 import model.Coin;
 import model.Item;
+import model.User;
 
 public class ShopPanel extends JPanel {
     
     private static final Color BG_BLUE = new Color(162, 190, 224);
-    private Coin coins = new Coin(0);
+    private Coin coins = new Coin(20);
     private Avatar activeAvatar;
     private Accessory equippedHead;
     private Accessory equippedLower;
@@ -115,7 +119,7 @@ public class ShopPanel extends JPanel {
     private Coin getCoins() {
         Window window = SwingUtilities.getWindowAncestor(this);
         if (window instanceof MainFrame mainFrame && mainFrame.getCurrentUser() != null) {
-            return mainFrame.getCurrentUser().getMyCoins();
+            return mainFrame.getCurrentUser().getBalance();
         }
         return coins;
     }
@@ -253,4 +257,75 @@ protected void paintComponent(Graphics g) {
 
         return button;
     }
-}
+    public ShopPanel createShopPanel (User current) throws SQLException {
+        ShopDAO shopDAO = new ShopDAO();
+
+        String userEmail = current.getEmail();
+        Coin userCoins = current.getBalance();
+
+        ArrayList<String> allItemNames = shopDAO.getOwnedItems(userEmail); 
+
+        ArrayList<Avatar> avatars = new ArrayList<>();
+        Avatar cat = new Avatar("Cat", "resources/cat.png", 0, new ArrayList<>(), 0.42, 0.14, 0.43, 0.56);
+        cat.setOwned(true);
+        avatars.add(cat);
+        avatars.add(new Avatar("Dog", "resources/dog.png", 30, new ArrayList<>(), 0.50, 0.19, 0.50, 0.55));
+        avatars.add(new Avatar("Chick", "resources/chick.png", 40, new ArrayList<>(), 0.50, 0.42, 0.50, 0.61));
+
+        ArrayList<Accessory> headItems = new ArrayList<>();
+        headItems.add(new Accessory("Top Hat", "resources/hat_top.png", 15, "HEAD"));
+        headItems.add(new Accessory("Crown", "resources/hat_crown.png", 35, "HEAD"));
+
+        ArrayList<Accessory> lowerItems = new ArrayList<>();
+        lowerItems.add(new Accessory("Red Tie", "resources/tie_red.png", 10, "LOWER"));
+        lowerItems.add(new Accessory("Bow Tie", "resources/tie_bow.png", 20, "LOWER"));
+        
+        ArrayList<String> ownedNames = shopDAO.getOwnedItems(userEmail);
+        for (Avatar a : avatars) {
+            if (ownedNames.contains(a.getName())) {
+                a.setOwned(true);
+            }
+        }
+        for (Accessory acc : headItems) {
+            if (ownedNames.contains(acc.getName())) {
+                acc.setOwned(true);
+            }
+        }
+        for (Accessory acc : lowerItems) {
+            if (ownedNames.contains(acc.getName())) {
+                acc.setOwned(true);
+            }
+        }
+
+        Avatar initialAvatar = cat;
+        String selectedAvatarName = shopDAO.getSelectedAvatar(userEmail);
+        if (selectedAvatarName != null) {
+            for (Avatar a : avatars) {
+                if (a.getName().equalsIgnoreCase(selectedAvatarName)) {
+                    initialAvatar = a;
+                }
+            }
+        }
+
+        ShopPanel myShoppanel = new ShopPanel(userCoins, initialAvatar, headItems, lowerItems, avatars);
+
+        ArrayList<String> selectedAccessories = shopDAO.getEquippedItems(userEmail);
+        for (String accName : selectedAccessories) {
+            for (Accessory acc : headItems) {
+                if (acc.getName().equalsIgnoreCase(accName)) {
+                    myShoppanel.equippedHead = acc;
+                }
+            }
+            for (Accessory acc : lowerItems) {
+                if (acc.getName().equalsIgnoreCase(accName)) {
+                    myShoppanel.equippedLower = acc;
+                }
+            }
+        }
+
+        return myShoppanel;
+    }
+    }
+
+
+

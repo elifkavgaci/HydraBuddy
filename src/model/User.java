@@ -8,7 +8,7 @@ public class User {
     private String passwordHash;
     private Profile userProfile;
     private Test myTest;
-    private Coin myCoins;
+    private Coin balance;
     private Calendar calendar;
 
     public User(String username, String email, String passwordHash){
@@ -17,7 +17,7 @@ public class User {
         this.passwordHash = passwordHash;
         userProfile = new Profile();
         myTest = new Test();
-        myCoins = new Coin(20);
+        balance = new Coin(20);
         this.calendar = new Calendar();
     }
 
@@ -41,8 +41,8 @@ public class User {
         return userProfile;
     }
 
-    public Coin getMyCoins() {
-        return myCoins;
+    public Coin getBalance() {
+        return balance;
     }
 
     public void setPasswordHash(String hash){
@@ -63,6 +63,8 @@ public class User {
         if (o == null || getClass() != o.getClass()) return false;
         User user = (User) o;
         return Objects.equals(email, user.email);
+
+
     }
 
     

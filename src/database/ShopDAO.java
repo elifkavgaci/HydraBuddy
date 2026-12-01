@@ -8,13 +8,13 @@ import java.util.ArrayList;
 
 public class ShopDAO {
     
-    public ArrayList<String> getOwnedItems(int userId) throws SQLException {
+    public ArrayList<String> getOwnedItems(String userEmail) throws SQLException {
         ArrayList<String> ownedItems = new ArrayList<>();
-        String sql = "SELECT item_name FROM user_items WHERE user_id = ?";
+        String sql = "SELECT item_name FROM user_items WHERE email = ?";
 
         Connection conn = DatabaseManager.getConnection();
         PreparedStatement stmt = conn.prepareStatement(sql);
-        stmt.setInt(1, userId);
+        stmt.setString(1, userEmail);
         ResultSet rs = stmt.executeQuery();
 
         while (rs.next()) {
