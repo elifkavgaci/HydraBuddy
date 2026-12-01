@@ -5,11 +5,11 @@ import java.io.File;
 import javax.swing.*;
 
 public class Theme {
-    public static final Color SKY_BLUE       = new Color(135, 198, 238);
-    public static final Color CREAM_BG       = new Color(250, 247, 240);
-    public static final Color CARD_WHITE     = Color.WHITE;
+    public static final Color SKY_BLUE = new Color(135, 198, 238);
+    public static final Color CREAM_BG = new Color(250, 247, 240);
+    public static final Color CARD_WHITE= Color.WHITE;
 
-    public static final Color TITLE_BLUE     = new Color(36, 56, 210);
+    public static final Color TITLE_BLUE= new Color(36, 56, 210);
     public static final Color ACCENT_BLUE    = new Color(46, 134, 255);
     public static final Color RANK_GREEN     = new Color(34, 139, 34);
 

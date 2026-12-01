@@ -14,8 +14,7 @@ public class DrinkRecord {
         if (amountMl <= 0) {
             throw new IllegalArgumentException("Drink amount must be positive.");
         }
-        //beverage zaten dolu çünkü en başta herkese water atanıyor ama nolur nolmaz 
-        // DrinkGoal constructorına null gönderilirse diye önlem amaçlı yazdım.
+        
         this.beverage = Objects.requireNonNull(beverage, "Beverage is required.");
         this.amountMl = amountMl;
         this.time = Objects.requireNonNull(time, "Record time is required.");

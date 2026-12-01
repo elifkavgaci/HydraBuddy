@@ -17,7 +17,4 @@ public class Login {
         return null;
     }
 
-    public void resetPassword(String email){
-
-    }
 }

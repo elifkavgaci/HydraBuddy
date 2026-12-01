@@ -1,9 +1,8 @@
 package ui;
 
-import database.DatabaseManager;
-import database.DatabaseManagerHome;
 import database.SocialDAO;
 import java.awt.*;
+import java.sql.SQLException;
 import javax.swing.*;
 import model.User;
 
@@ -24,7 +23,7 @@ public class MainFrame extends JFrame {
 
     private final ProfilePanel myProfile;
 
-    public MainFrame() {
+    public MainFrame() throws SQLException {
         setTitle("HydraBuddy");
         setSize(1000, 700);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -44,11 +43,14 @@ public class MainFrame extends JFrame {
         // TestPanel myTestPanel = new TestPanel();
         // mainPanel.add(myTestPanel, TEST);
 
-        HomePanel myHomePanel = new HomePanel("nhr", new DatabaseManagerHome(DatabaseManager::getConnection));
-        mainPanel.add(myHomePanel, DASHBOARD);
+        // HomePanel myHomePanel = new HomePanel("nhr", new DatabaseManagerHome(DatabaseManager::getConnection));
+        // mainPanel.add(myHomePanel, DASHBOARD);
 
         myProfile = new ProfilePanel(this, socialDAO);
         mainPanel.add(myProfile, PROFILE);
+
+        ShopPanel myShopPanel = ShopPanel.createShopPanel(currentUser);
+        mainPanel.add(myShopPanel, SHOP);
 
         //mainPanel.add(createPlaceholder("Calendar Screen"), CALENDAR);
         mainPanel.add(createPlaceholder("Shop Screen"), SHOP);

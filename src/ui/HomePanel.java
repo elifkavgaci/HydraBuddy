@@ -42,7 +42,7 @@ public class HomePanel extends JPanel{
     private List<DrinkGoal> goals = new ArrayList<>();
     private int selected;
     private int waterStreak;
-    private boolean busy;
+    private boolean busy = true;
 
     public HomePanel(String username, DatabaseManagerHome databaseManagerHome){
         super(new BorderLayout());
@@ -403,6 +403,7 @@ public class HomePanel extends JPanel{
     }
 
     private <T> void run(java.util.concurrent.Callable<T> work, java.util.function.Consumer<T> onSuccess, String message, String errorMessage) {
+        
         if (busy) {
             return;
         }

@@ -1,5 +1,6 @@
 package ui;
 
+import database.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -112,6 +113,17 @@ public class CreateAccountPanel extends JPanel {
 
                 //TODOS!!: also check if this email is already registered or the username is already in use. if not send 4 
                 // digit code to the email. DONT CREATE NEW USER YET
+                String userEmail = emailField.getText().trim();
+                String code = EmailService.generateCode();
+
+                try {
+                    EmailService.sendVerificationCode(userEmail, code);
+                    // Kodu burada veritabanına (SQLite) kaydet veya bir değişkende tut
+                    
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    
+                }
 
                 createAccPanel.setVisible(false);
                 verifyPanel.setVisible(true);
