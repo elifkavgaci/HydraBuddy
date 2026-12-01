@@ -3,8 +3,10 @@ package database;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import model.User;
 
 public class DatabaseManager {
     private static final String DB_URL = "jdbc:sqlite:hydrabuddy.db";
@@ -139,12 +141,42 @@ public class DatabaseManager {
             ps.setString(1, email);
             ps.setString(2, badgeName);
             if (ps.executeUpdate() > 0) {
-                giveCoin(email, 25); // Rozet ilk kez açıldıysa +25 coin
+                giveCoin(email, 25); //if its the first time revealing, +25 coin
             }
         } catch (SQLException e) {
             e.printStackTrace();
         }
     }
+
+    public static User findUserByEmail(String email) {
+    if (email == null || email.isBlank()) return null;
+
+    String sql = "SELECT username, email, password_hash, coins FROM users WHERE email = ?";
+    try (Connection conn = getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+        ps.setString(1, email);
+
+        try (ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                User user = new User(
+                    rs.getString("username"),
+                    rs.getString("email"),
+                    rs.getString("password_hash")
+                );
+
+                
+                int dbCoins = rs.getInt("coins");
+                int currentCoins = user.getBalance().getBalance();
+                user.getBalance().addCoins(dbCoins - currentCoins);
+
+                return user;
+            }
+        }
+    } catch (SQLException e) {
+        e.printStackTrace();
+    }
+    return null;
+}
 
     
 }
