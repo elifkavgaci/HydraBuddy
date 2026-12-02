@@ -9,8 +9,9 @@ import java.util.Objects;
 import java.util.Set;
 import model.*;
 
-//database for the actions on home panel attributs
+//handles database operations for the home panel
 public class DatabaseManagerHome {
+    //provides a connection when a database operation needs one
     @FunctionalInterface
     public interface ConnectionFactory {
         Connection open() throws SQLException;
@@ -22,6 +23,7 @@ public class DatabaseManagerHome {
     }
 
 
+    //saves one drink entry and checks rewards if the drink is water
     public void addDrinkRecord(String username, DrinkRecord record) throws SQLException {
         String ensureDay = """
             INSERT INTO daily_records (user_email, record_date) VALUES (?, ?)
@@ -34,6 +36,7 @@ public class DatabaseManagerHome {
         String email = null;
 
         try (Connection connection =connections.open()) {
+            //save the daily row and the drink entry in the same transaction
             connection.setAutoCommit(false);
 
             try (PreparedStatement day = connection.prepareStatement(ensureDay);
@@ -42,6 +45,7 @@ public class DatabaseManagerHome {
                 String date = record.getTime().toLocalDate().toString();
                 day.setString(1, email);
                 day.setString(2, date);
+                //create the daily row only if it does not already exist
                 day.executeUpdate();
 
                 drink.setString(1, email);
@@ -60,12 +64,14 @@ public class DatabaseManagerHome {
                 throw failure;
             }
         }
+        //check rewards after the drink entry has been committed
         if (record.getBeverage().getName().equals("Water")) {
             checkWaterRewards(username, email, record);
         }
     }
 
 
+    //returns the total amount of one beverage on the requested date
     public int getDailyTotalMl(String username, LocalDate date, Beverage beverage) throws SQLException {
         String sql = """
             SELECT COALESCE(SUM(amount_ml), 0) FROM drink_records
@@ -86,6 +92,7 @@ public class DatabaseManagerHome {
         }
     }
 
+    //inserts a goal or updates the existing goal for the same beverage
     public void saveDrinkGoal(String username, DrinkGoal goal) throws SQLException {
         String sql = """
             INSERT INTO drink_goals (user_email, beverage_name, target_ml, is_limit)
@@ -103,6 +110,7 @@ public class DatabaseManagerHome {
         }
     }
 
+    //reads saved goals and converts the rows into DrinkGoal objects
     public List<DrinkGoal> getDrinkGoals(String username) throws SQLException {
         String sql = """
             SELECT beverage_name, target_ml, is_limit FROM drink_goals
@@ -128,6 +136,7 @@ public class DatabaseManagerHome {
         return goals;
     }
 
+    //counts consecutive days on which the user reached the water goal
     public int getWaterStreak(String username, LocalDate today, int targetMl) throws SQLException {
         String sql = """
             SELECT record_date FROM drink_records
@@ -146,6 +155,7 @@ public class DatabaseManagerHome {
                 }
             }
         }
+        //start from yesterday if today's goal is still incomplete
         LocalDate day = completed.contains(today) ? today : today.minusDays(1);
         int streak = 0;
         while (completed.contains(day)) {
@@ -155,6 +165,7 @@ public class DatabaseManagerHome {
         return streak;
     }
 
+    //returns the completed water-goal dates for the calendar month
     public Set<LocalDate> getCompletedWaterDays(
         String username, LocalDate firstDayOfMonth, int targetMl)
         throws SQLException {
@@ -191,6 +202,7 @@ public class DatabaseManagerHome {
 
         return completedDays;
     }
+    //looks up the email used to identify the user's records in the database
     private String findEmail(Connection connection, String username) throws SQLException {
         String sql = "SELECT email FROM users WHERE username = ?";
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -204,6 +216,7 @@ public class DatabaseManagerHome {
         }
     }
     
+    //uses the daily water total and streak to check for coins and badges
     private void checkWaterRewards(String username, String email, DrinkRecord record) throws SQLException {
         LocalDate today = record.getTime().toLocalDate();
 
@@ -235,6 +248,7 @@ public class DatabaseManagerHome {
         if (streak >= 30) DatabaseManager.giveBadge(email, "1 Month Streak");
     }
 
+    //returns true only when the daily row changes from incomplete to complete
     private boolean markGoalCompleted(String email, String date) throws SQLException {
         String sql = "UPDATE daily_records SET goal_completed = 1 WHERE user_email = ? AND record_date = ? AND goal_completed = 0";
         try (Connection conn = connections.open();

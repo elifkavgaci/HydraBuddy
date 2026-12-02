@@ -15,7 +15,6 @@ public class MainFrame extends JFrame {
     private User currentUser;
     private HomePanel myHomePanel;
     private ShopPanel myShopPanel;
-
     public static final String LOGIN = "LOGIN";
     public static final String REGISTER = "REGISTER";
     public static final String TEST = "TEST";
@@ -24,63 +23,48 @@ public class MainFrame extends JFrame {
     public static final String SHOP = "SHOP";
     public static final String PROFILE = "PROFILE";
     public static final String LEADERBOARD = "LEADERBOARD";
-
     private final ProfilePanel myProfile;
     private JPanel sidebar;
 
+    //constructor
     public MainFrame() throws SQLException {
         setTitle("HydraBuddy");
         setSize(1000, 700);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setExtendedState(JFrame.MAXIMIZED_BOTH);
+
         SocialDAO socialDAO = new SocialDAO();
-
-
         cardLayout = new CardLayout();
         mainPanel = new JPanel(cardLayout);
-
         LoginPanel myLogin = new LoginPanel(this);
         mainPanel.add(myLogin, LOGIN);
-    
         CreateAccountPanel myCreateAccountPanel = new CreateAccountPanel(this);
         mainPanel.add(myCreateAccountPanel, REGISTER);
-
         TestPanel myTestPanel = new TestPanel(this);
         mainPanel.add(myTestPanel, TEST);
-
         myProfile = new ProfilePanel(this, socialDAO);
         mainPanel.add(myProfile, PROFILE);
-
         setLayout(new BorderLayout());
-
         sidebar = createSidebar();
         add(sidebar, BorderLayout.WEST);
-
         add(mainPanel, BorderLayout.CENTER);
-
         showScreen(LOGIN);
     }
 
+    //sets the sidebar visible according to which page you are in
     public void showScreen(String screenName) {
-
-    cardLayout.show(mainPanel, screenName);
-
-    if (screenName.equals(LOGIN) ||
-        screenName.equals(REGISTER) ||
-        screenName.equals(TEST)) {
-
-        sidebar.setVisible(false);
-
-    } else {
-        sidebar.setVisible(true);
+        cardLayout.show(mainPanel, screenName);
+        if (screenName.equals(LOGIN) || screenName.equals(REGISTER) || screenName.equals(TEST)) {
+            sidebar.setVisible(false);
+        } else {
+            sidebar.setVisible(true);
+        }
+        revalidate();
+        repaint();
     }
 
-    revalidate();
-    repaint();
-}
-
-// getters and setters for currentUser
+    // getters and setters for currentUser
     public User getCurrentUser() {
         return currentUser;
     }
@@ -89,21 +73,18 @@ public class MainFrame extends JFrame {
         this.currentUser = user;
     }
 
+    //loads the screen of the user who have logged in their account
     public void loadUserScreens() {
         if (currentUser == null) return;
-
         try {
-            myHomePanel = new HomePanel(
-                currentUser.getUsername(),
-                new DatabaseManagerHome(DatabaseManager::getConnection)
-            );
+            myHomePanel = new HomePanel(currentUser.getUsername(), new DatabaseManagerHome(DatabaseManager::getConnection));
             mainPanel.add(myHomePanel, DASHBOARD);
-
             myShopPanel = ShopPanel.createShopPanel(currentUser);
             mainPanel.add(myShopPanel, SHOP);
-
             myHomePanel.updateAvatarFromShop(myShopPanel);
+
         } catch (Exception e) {
+
             System.err.println("HomePanel error:");
             e.printStackTrace();
         }
@@ -165,6 +146,8 @@ public class MainFrame extends JFrame {
             this.showScreen(DASHBOARD);
         });
 
+        //Action listeners
+
         shopBtn.addActionListener(e -> {
             homeBtn.setBackground(Theme.CARD_WHITE);
             shopBtn.setBackground(Theme.SKY_BLUE);
@@ -191,8 +174,8 @@ public class MainFrame extends JFrame {
         sidebar.add(Box.createVerticalGlue());
 
         return sidebar;
-}
     }
+}
 
 
 

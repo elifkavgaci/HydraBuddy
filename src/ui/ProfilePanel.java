@@ -21,15 +21,12 @@ public class ProfilePanel extends JPanel {
     private static final Color RANK_GREEN = new Color(34, 139, 34);
     private static final Color BADGE_UNLOCKED = new Color(255, 244, 180);
     private static final Color BADGE_LOCKED = new Color(185, 185, 185);
-
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH.mm");
 
     // List of all possible badges in the system
-    private static final List<String> ALL_BADGES = Arrays.asList(
-            "7 Day Streak", "1 Month Streak", "First Drop", "Hydro Hero",
-            "Early Bird", "Social Butterfly", "Goal Crusher", "Hydra Master"
-    );
+    private static final List<String> ALL_BADGES = Arrays.asList("7 Day Streak", "1 Month Streak", 
+    "First Drop", "Hydro Hero", "Early Bird", "Social Butterfly", "Goal Crusher", "Hydra Master");
 
     private final MainFrame mainFrame;
     private final SocialDAO socialDAO;
@@ -49,12 +46,14 @@ public class ProfilePanel extends JPanel {
     private final JPanel commentsList;
 
     public ProfilePanel(MainFrame mainFrame, SocialDAO socialDAO) {
+        // Store the main window and the DAO used to access social data.
         this.mainFrame = mainFrame;
         this.socialDAO = socialDAO;
 
         setLayout(new BorderLayout());
         setBackground(SKY_BLUE);
 
+        // Place the header, middle row, and comments in a padded container.
         JPanel contentArea = new JPanel(new BorderLayout(0, 42));
         contentArea.setOpaque(false);
         contentArea.setBorder(new EmptyBorder(38, 76, 38, 76));
@@ -65,6 +64,7 @@ public class ProfilePanel extends JPanel {
         headerCard.setBorder(new EmptyBorder(14, 24, 14, 24));
         headerCard.setPreferredSize(new Dimension(0, 88));
 
+        // Arrange the avatar, username, and profile link along the left side.
         JPanel leftProfileInfo = new JPanel(new FlowLayout(FlowLayout.LEFT, 18, 4));
         leftProfileInfo.setOpaque(false);
 
@@ -78,12 +78,14 @@ public class ProfilePanel extends JPanel {
         backToMyProfileBtn.setFont(new Font("SansSerif", Font.BOLD, 12));
         backToMyProfileBtn.setFocusPainted(false);
         backToMyProfileBtn.setVisible(false);
+        // Use the viewer's email for both arguments to load their own profile.
         backToMyProfileBtn.addActionListener(e -> loadProfile(viewerEmail, viewerEmail));
 
         leftProfileInfo.add(avatarCircle);
         leftProfileInfo.add(usernameLabel);
         leftProfileInfo.add(backToMyProfileBtn);
 
+        // Align the Friends and Settings buttons on the right side of the header.
         JPanel rightActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 14, 8));
         rightActions.setOpaque(false);
 
@@ -100,6 +102,7 @@ public class ProfilePanel extends JPanel {
         headerCard.add(rightActions, BorderLayout.EAST);
         contentArea.add(headerCard, BorderLayout.NORTH);
 
+        // Place the Badges and LeaderBoard cards side by side.
         JPanel middleRow = new JPanel(new GridLayout(1, 2, 64, 0));
         middleRow.setOpaque(false);
 
@@ -112,6 +115,7 @@ public class ProfilePanel extends JPanel {
         badgesTitle.setForeground(TITLE_BLUE);
         badgesCard.add(badgesTitle, BorderLayout.NORTH);
 
+        // Create the grid that will hold the badge components.
         badgesGrid = new JPanel(new GridLayout(2, 4, 10, 10));
         badgesGrid.setOpaque(false);
         badgesGrid.setBorder(new EmptyBorder(4, 4, 4, 4));
@@ -126,6 +130,7 @@ public class ProfilePanel extends JPanel {
         lbTitle.setForeground(TITLE_BLUE);
         leaderboardCard.add(lbTitle, BorderLayout.NORTH);
 
+        // Stack leaderboard entries vertically inside a scroll pane.
         leaderboardList = new JPanel();
         leaderboardList.setLayout(new BoxLayout(leaderboardList, BoxLayout.Y_AXIS));
         leaderboardList.setOpaque(false);
@@ -140,6 +145,7 @@ public class ProfilePanel extends JPanel {
         middleRow.add(leaderboardCard);
         contentArea.add(middleRow, BorderLayout.CENTER);
 
+        // Build the comments card with a title and a button to write a comment.
         RoundedPanel commentsCard = new RoundedPanel(24, Color.WHITE);
         commentsCard.setLayout(new BorderLayout(0, 10));
         commentsCard.setBorder(new EmptyBorder(14, 20, 16, 20));
@@ -159,6 +165,7 @@ public class ProfilePanel extends JPanel {
         commentsHeader.add(writeCommentBtn, BorderLayout.EAST);
         commentsCard.add(commentsHeader, BorderLayout.NORTH);
 
+        // Stack comments vertically and allow scrolling when the list grows.
         commentsList = new JPanel();
         commentsList.setLayout(new BoxLayout(commentsList, BoxLayout.Y_AXIS));
         commentsList.setOpaque(false);
@@ -169,6 +176,7 @@ public class ProfilePanel extends JPanel {
         commentsScroll.getViewport().setOpaque(false);
         commentsCard.add(commentsScroll, BorderLayout.CENTER);
 
+        // Place comments below the middle row and add the content to the profile panel.
         contentArea.add(commentsCard, BorderLayout.SOUTH);
         add(contentArea, BorderLayout.CENTER);
     }
@@ -214,9 +222,11 @@ public class ProfilePanel extends JPanel {
     }
 
     private void loadLeaderboard() {
+        // Clear the previous rows and fetch the leaderboard for the profile being viewed.
         leaderboardList.removeAll();
         List<LeaderboardEntry> entries = socialDAO.getLeaderboard(profileOwnerEmail);
 
+        // Number the entries in the order returned by the DAO.
         int rank = 1;
         for (LeaderboardEntry entry : entries) {
             JPanel row = new JPanel(new BorderLayout());
@@ -250,9 +260,11 @@ public class ProfilePanel extends JPanel {
             right.add(streakLabel);
             right.add(flameLabel);
 
+            // Display the rank and username on the left and the streak on the right.
             row.add(left, BorderLayout.WEST);
             row.add(right, BorderLayout.EAST);
 
+            // Open the selected user's profile while keeping the same viewer.
             String targetEmail = entry.getUser().getEmail();
             row.addMouseListener(new MouseAdapter() {
                 @Override
@@ -265,6 +277,7 @@ public class ProfilePanel extends JPanel {
             rank++;
         }
 
+        // Update the layout and redraw the list after rebuilding its rows.
         leaderboardList.revalidate();
         leaderboardList.repaint();
     }
