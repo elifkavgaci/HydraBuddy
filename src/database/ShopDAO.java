@@ -147,7 +147,7 @@ public class ShopDAO {
         ResultSet rs = stmt.executeQuery();
 
         int balance = 0;
-        if (rs.next()) balance = rs.getInt("balance");
+        if (rs.next()) balance = rs.getInt("coins");
 
         rs.close();
         stmt.close();

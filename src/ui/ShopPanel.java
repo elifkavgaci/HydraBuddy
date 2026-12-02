@@ -24,11 +24,13 @@ public class ShopPanel extends JPanel {
     private JLabel balanceLabel;
     private final String userEmail;
     private final ShopDAO shopDAO = new ShopDAO();
+    private MainFrame mainFrame;
 
     public ShopPanel(String userEmail, Coin coins, Avatar initialAvatar, ArrayList<Accessory> headAccessories, ArrayList<Accessory> lowerAccessories, ArrayList<Avatar> avatars){
         this.userEmail = userEmail;
         this.coins = coins;
         this.activeAvatar = initialAvatar;
+
 
         coinIcon = loadScaledIcon("ui/images/coin.png", 16, 16);
 
@@ -121,7 +123,12 @@ public class ShopPanel extends JPanel {
     private int getCoins() {
         Window window = SwingUtilities.getWindowAncestor(this);
         if (window instanceof MainFrame mainFrame && mainFrame.getCurrentUser() != null) {
-            return shopDAO.getUserBalance(mainFrame.getCurrentUser().getEmail());   
+            try {
+                return shopDAO.getUserBalance(mainFrame.getCurrentUser().getEmail());
+            } catch (SQLException e) {
+                // TODO Auto-generated catch block
+                e.printStackTrace();
+            }   
 
         }
         return 0;
@@ -158,7 +165,7 @@ public class ShopPanel extends JPanel {
         JLabel title = new JLabel("BALANCE");
         title.setFont(new Font("SansSerif", Font.BOLD, 12));
 
-        balanceLabel = new JLabel(String.valueOf(getCoins().getBalance()), coinIcon, SwingConstants.LEFT);
+        balanceLabel = new JLabel(String.valueOf(getCoins()), coinIcon, SwingConstants.LEFT);
         balanceLabel.setFont(new Font("SansSerif", Font.BOLD, 12));
         balanceLabel.setIconTextGap(5);
 
@@ -245,9 +252,10 @@ protected void paintComponent(Graphics g) {
                     JOptionPane.showMessageDialog(this, "Not enough coins!");
                     return;
                 }
-                getCoins().spendCoins(item.getPrice());
-                item.setOwned(true);
-                button.setText("OWNED");
+                Window window = SwingUtilities.getWindowAncestor(this);
+                if (window instanceof MainFrame mf && mf.getCurrentUser() != null) {
+                    mf.getCurrentUser().getBalance().spendCoins(item.getPrice());
+                }
             }
 
             if (type.equals("AVATAR")) {
@@ -283,7 +291,7 @@ protected void paintComponent(Graphics g) {
         cat.setOwned(true);
         avatars.add(cat);
         avatars.add(new Avatar("Dog", "src/ui/images/dog.png", 30, new ArrayList<>(), 0.50, 0.19, 0.50, 0.55));
-        avatars.add(new Avatar("Chick", "ui/images/chick.png", 40, new ArrayList<>(), 0.50, 0.42, 0.50, 0.61));
+        avatars.add(new Avatar("Chick", "src/ui/images/chick.png", 40, new ArrayList<>(), 0.50, 0.42, 0.50, 0.61));
 
         ArrayList<Accessory> headItems = new ArrayList<>();
         headItems.add(new Accessory("Top Hat", "src/ui/images/tophat.png", 15, "HEAD"));
