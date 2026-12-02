@@ -33,7 +33,7 @@ public class ShopPanel extends JPanel {
         this.activeAvatar = initialAvatar;
 
 
-        coinIcon = loadScaledIcon("ui/images/coin.png", 16, 16);
+        coinIcon = loadScaledIcon("src/ui/images/coin.png", 26, 26);
 
         setLayout(new BorderLayout());
         setBackground(BG_BLUE);
@@ -173,10 +173,10 @@ public class ShopPanel extends JPanel {
         topbar.setOpaque(false);
         
         JLabel title = new JLabel("BALANCE");
-        title.setFont(new Font("SansSerif", Font.BOLD, 12));
+        title.setFont(new Font("SansSerif", Font.BOLD, 24));
 
         balanceLabel = new JLabel(String.valueOf(getCoins()), coinIcon, SwingConstants.LEFT);
-        balanceLabel.setFont(new Font("SansSerif", Font.BOLD, 12));
+        balanceLabel.setFont(new Font("SansSerif", Font.BOLD, 24));
         balanceLabel.setIconTextGap(5);
 
         roundedPanel coinPanel = new roundedPanel(20);
