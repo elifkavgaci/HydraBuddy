@@ -256,6 +256,8 @@ protected void paintComponent(Graphics g) {
                 if (window instanceof MainFrame mf && mf.getCurrentUser() != null) {
                     mf.getCurrentUser().getBalance().spendCoins(item.getPrice());
                 }
+                item.setOwned(true);
+                button.setText("OWNED");
             }
 
             if (type.equals("AVATAR")) {
