@@ -112,18 +112,19 @@ public class ShopPanel extends JPanel {
     }
     private void refresh(){
         if (balanceLabel != null) {
-            balanceLabel.setText(String.valueOf(getCoins().getBalance()));
+            balanceLabel.setText(""+ getCoins());
         }
         if (characterCanvas != null) {
             characterCanvas.repaint();
         }
     }
-    private Coin getCoins() {
+    private int getCoins() {
         Window window = SwingUtilities.getWindowAncestor(this);
         if (window instanceof MainFrame mainFrame && mainFrame.getCurrentUser() != null) {
-            return mainFrame.getCurrentUser().getBalance();
+            return shopDAO.getUserBalance(mainFrame.getCurrentUser().getEmail());   
+
         }
-        return coins;
+        return 0;
     }
     private ImageIcon loadScaledIcon(String path, int width, int height) {
         ImageIcon raw = new ImageIcon(path);
