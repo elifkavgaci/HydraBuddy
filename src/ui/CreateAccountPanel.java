@@ -78,7 +78,7 @@ public class CreateAccountPanel extends JPanel {
 
 
         //second screen: email verifying
-        codeVerify = new PlaceHolderTextField("     __  __  __  __ ");
+        codeVerify = new PlaceHolderTextField("     __  __  __  __  __  __ ");
         verifyButton = new JButton("ENTER");
 
         verifyButton.setFont(new Font("Baloo Bhai",Font.BOLD, 19));

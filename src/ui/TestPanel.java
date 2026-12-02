@@ -308,8 +308,19 @@ public class TestPanel extends JPanel{
             if (saved) {
                 mainFrame.loadUserScreens();
                 mainFrame.showScreen(MainFrame.DASHBOARD);
+                resetTest();
             } else {
                 JOptionPane.showMessageDialog(this, "Could not save test results. Please try again.");
             }
         }
+        
+    private void resetTest() {
+        currentStep = 0;
+        nextButton.setText("Next >");
+        heightField.setText("");
+        weightField.setText("");
+        customField.setText("");
+        updatePage(pages[0]);
+        cardLayout.show(allPagesPanel, pages[0]);
+    }
 }
