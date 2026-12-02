@@ -13,6 +13,8 @@ public class MainFrame extends JFrame {
     private static CardLayout cardLayout;
     private static JPanel mainPanel;
     private User currentUser;
+    private HomePanel myHomePanel;
+    private ShopPanel myShopPanel;
 
     public static final String LOGIN = "LOGIN";
     public static final String REGISTER = "REGISTER";
@@ -89,21 +91,18 @@ public class MainFrame extends JFrame {
         if (currentUser == null) return;
 
         try {
-            HomePanel myHomePanel = new HomePanel(
+            myHomePanel = new HomePanel(
                 currentUser.getUsername(),
                 new DatabaseManagerHome(DatabaseManager::getConnection)
             );
             mainPanel.add(myHomePanel, DASHBOARD);
+
+            myShopPanel = ShopPanel.createShopPanel(currentUser);
+            mainPanel.add(myShopPanel, SHOP);
+
+            myHomePanel.updateAvatarFromShop(myShopPanel);
         } catch (Exception e) {
             System.err.println("HomePanel error:");
-            e.printStackTrace();
-        }
-
-        try {
-            ShopPanel myShopPanel = ShopPanel.createShopPanel(currentUser);
-            mainPanel.add(myShopPanel, SHOP);
-        } catch (Exception e) {
-            System.err.println("ShopPanel error:");
             e.printStackTrace();
         }
 
@@ -157,6 +156,9 @@ public class MainFrame extends JFrame {
             homeBtn.setBackground(Theme.SKY_BLUE);
             shopBtn.setBackground(Theme.CARD_WHITE);
             profileBtn.setBackground(Theme.CARD_WHITE);
+            if (myHomePanel != null && myShopPanel != null) {
+                myHomePanel.updateAvatarFromShop(myShopPanel);
+            }
             this.showScreen(DASHBOARD);
         });
 

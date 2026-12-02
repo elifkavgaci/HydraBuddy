@@ -117,6 +117,8 @@ public class ShopPanel extends JPanel {
             balanceLabel.setText(""+ getCoins());
         }
         if (characterCanvas != null) {
+            add(characterCanvas, BorderLayout.CENTER);
+            revalidate();
             characterCanvas.repaint();
         }
     }
@@ -347,6 +349,11 @@ protected void paintComponent(Graphics g) {
         }
 
         return myShoppanel;
+    }
+    public JPanel getCharacterCanvas() {
+        characterCanvas.setPreferredSize(new Dimension(400, 380));
+        characterCanvas.setMinimumSize(new Dimension(400, 380));
+        return characterCanvas;
     }
     }
 

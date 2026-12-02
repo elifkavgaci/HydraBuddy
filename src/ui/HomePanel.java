@@ -38,6 +38,7 @@ public class HomePanel extends JPanel {
     private List<DrinkGoal> goals = new ArrayList<>();
     private int selected;
     private boolean busy;
+    private final JPanel character = new JPanel(new BorderLayout());
 
     //Constructor
     public HomePanel(String username, DatabaseManagerHome databaseManagerHome) {
@@ -111,9 +112,7 @@ public class HomePanel extends JPanel {
         next.setBorderPainted(false);
         panel.add(previous, position);
         //The panel for the character
-        JPanel character = new JPanel(new BorderLayout());
         character.setOpaque(false);
-        resetAvatar();
         character.add(avatar, BorderLayout.CENTER);
         panel.add(character, position);
         panel.add(next, position);
@@ -135,16 +134,6 @@ public class HomePanel extends JPanel {
         panel.add(status, BorderLayout.SOUTH);
 
         return panel;
-    }
-
-    //resets the avatar
-    void resetAvatar() {
-        setAvatar(loadIcon("/ui/images/avatar.png"));
-    }
-    
-    //sets the avatar according to a size
-    public void setAvatar(ImageIcon icon) {
-        avatar.setIcon(scaleIcon(icon, 375));
     }
 
     //Finds the image 
@@ -457,4 +446,10 @@ public class HomePanel extends JPanel {
                     "Calendar error", JOptionPane.ERROR_MESSAGE);
         }
     }
+    public void updateAvatarFromShop(ShopPanel shopPanel) {
+    character.removeAll();
+    character.add(shopPanel.getCharacterCanvas(), BorderLayout.CENTER);
+    character.revalidate();
+    character.repaint();
+}
 }
