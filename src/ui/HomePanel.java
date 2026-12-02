@@ -146,17 +146,6 @@ public class HomePanel extends JPanel {
         }
     }
 
-    //Shrinks the icon to fit within maxSize × maxSize pixels
-    private static ImageIcon scaleIcon(ImageIcon icon, int maxSize) {
-        if (icon == null || icon.getIconWidth() <= 0 || icon.getIconHeight() <= 0) {
-            return null;
-        }
-        double scale = Math.min(1.0, (double) maxSize / Math.max(icon.getIconWidth(), icon.getIconHeight()));
-        int width = Math.max(1, (int) (icon.getIconWidth() * scale));
-        int height = Math.max(1, (int) (icon.getIconHeight() * scale));
-        return new ImageIcon(icon.getImage().getScaledInstance(width, height, Image.SCALE_SMOOTH));
-    }
-
     //Draws the action buttons according to if they are round (bubble) or not
     private static class RoundedButton extends JButton {
         private final boolean round;
