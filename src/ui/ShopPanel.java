@@ -25,6 +25,7 @@ public class ShopPanel extends JPanel {
     private final String userEmail;
     private final ShopDAO shopDAO = new ShopDAO();
     private MainFrame mainFrame;
+    private final ImageIcon backgroundImage = new ImageIcon(ShopPanel.class.getResource("/ui/images/background2.jpg"));
 
     public ShopPanel(String userEmail, Coin coins, Avatar initialAvatar, ArrayList<Accessory> headAccessories, ArrayList<Accessory> lowerAccessories, ArrayList<Avatar> avatars){
         this.userEmail = userEmail;
@@ -48,6 +49,13 @@ public class ShopPanel extends JPanel {
                 refresh();
             }
         });
+    }
+
+    @Override
+    //draws the background
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        g.drawImage(backgroundImage.getImage(), 0, 0, getWidth(), getHeight(), this);
     }
     private JPanel buildShelf(ArrayList<Accessory> headAccessories, ArrayList<Accessory> lowerAccessories, ArrayList<Avatar> avatars) {
         JPanel shelves = new JPanel(new GridLayout(3, 1, 0, 10));
