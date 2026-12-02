@@ -172,8 +172,7 @@ public class ProfilePanel extends JPanel {
         contentArea.add(commentsCard, BorderLayout.SOUTH);
         add(contentArea, BorderLayout.CENTER);
     }
- 
-    // ?? why would you needn viewer email
+
     public void loadProfile(String viewerEmail, String profileOwnerEmail) {
         this.viewerEmail = viewerEmail;
         this.profileOwnerEmail = profileOwnerEmail;
