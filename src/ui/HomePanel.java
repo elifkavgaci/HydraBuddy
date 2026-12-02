@@ -1,25 +1,24 @@
 package ui;
 
-import model.DrinkGoal;
-import model.DrinkRecord;
-import model.Beverage;
-import model.Coffee;
-import model.Tea;
-import model.Other;
 import database.DatabaseManagerHome;
-
 import java.awt.*;
 import java.net.URL;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import javax.swing.*;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import javax.swing.*;
+import model.Beverage;
+import model.Coffee;
+import model.DrinkGoal;
+import model.DrinkRecord;
+import model.Other;
+import model.Tea;
 
 public class HomePanel extends JPanel {
     private final String username;
@@ -272,10 +271,10 @@ public class HomePanel extends JPanel {
         DrinkGoal goal = goals.get(selected);
         //Set the title and bar color according to if it is a goal or a limit.
         if (goal.getIsLimit()) {
-            title.setText("YOUR LIMIT");
+            title.setText("YOUR LIMIT (" + goal.getBeverage().getName() + ")");
             progress.setForeground(new Color(104, 42, 12));
         } else {
-            title.setText("YOUR GOAL");
+            title.setText("YOUR WATER GOAL");
             progress.setForeground(new Color(38, 166, 224));
         }
         //Show the percentage while capping the bar's fill at 100%
