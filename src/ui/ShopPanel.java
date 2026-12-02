@@ -351,7 +351,7 @@ protected void paintComponent(Graphics g) {
         return myShoppanel;
     }
     public JPanel getCharacterCanvas() {
-        characterCanvas.setPreferredSize(new Dimension(400, 380));
+        characterCanvas.setPreferredSize(new Dimension(400, 1000));
         characterCanvas.setMinimumSize(new Dimension(400, 380));
         return characterCanvas;
     }
