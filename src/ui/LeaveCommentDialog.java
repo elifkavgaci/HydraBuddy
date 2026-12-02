@@ -20,9 +20,7 @@ public class LeaveCommentDialog extends JDialog {
     private final String placeholder;
     private final JTextArea commentArea;
 
-    public LeaveCommentDialog(Window owner, SocialDAO socialDAO,
-                              String viewerEmail, String profileOwnerEmail,
-                              String profileOwnerName, Runnable onCommentAdded) {
+    public LeaveCommentDialog(Window owner, SocialDAO socialDAO, String viewerEmail, String profileOwnerEmail, String profileOwnerName, Runnable onCommentAdded) {
         super(owner, "Leave a Comment", ModalityType.APPLICATION_MODAL);
         this.socialDAO = socialDAO;
         this.viewerEmail = viewerEmail;
@@ -60,6 +58,7 @@ public class LeaveCommentDialog extends JDialog {
         JPanel centerPanel = new JPanel(new BorderLayout(0, 10));
         centerPanel.setOpaque(false);
 
+        // create a custom JPanel to wrap the JTextArea and provide a rounded border
         JPanel textWrapper = new JPanel(new BorderLayout()) {
             @Override
             protected void paintComponent(Graphics g) {
@@ -103,6 +102,7 @@ public class LeaveCommentDialog extends JDialog {
 
         textWrapper.add(commentArea, BorderLayout.CENTER);
 
+        // create a panel for the emoji buttons
         JPanel emojiPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 24, 0));
         emojiPanel.setOpaque(false);
         String[] emojis = {"💧", "👏", "🎉"};
@@ -143,6 +143,7 @@ public class LeaveCommentDialog extends JDialog {
         setLocationRelativeTo(owner);
     }
 
+    // helper method to insert an emoji into the comment area
     private void insertEmoji(String emoji) {
         if (commentArea.getText().equals(placeholder)) {
             commentArea.setText("");
@@ -152,6 +153,7 @@ public class LeaveCommentDialog extends JDialog {
         commentArea.requestFocusInWindow();
     }
 
+    // handle the share button click event
     private void handleShare() {
         String text = commentArea.getText().trim();
         if (text.isEmpty() || text.equals(placeholder)) {

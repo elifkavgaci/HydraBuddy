@@ -73,6 +73,7 @@ public class LoginPanel extends JPanel{
 
     }
 
+    // layout the components based on the current size of the panel
     @Override
     public void doLayout() {
         setScaledBounds(usernamefield, 320, 292, 400, 45);

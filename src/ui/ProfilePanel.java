@@ -25,6 +25,7 @@ public class ProfilePanel extends JPanel {
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH.mm");
 
+    // List of all possible badges in the system
     private static final List<String> ALL_BADGES = Arrays.asList(
             "7 Day Streak", "1 Month Streak", "First Drop", "Hydro Hero",
             "Early Bird", "Social Butterfly", "Goal Crusher", "Hydra Master"
@@ -58,6 +59,7 @@ public class ProfilePanel extends JPanel {
         contentArea.setOpaque(false);
         contentArea.setBorder(new EmptyBorder(38, 76, 38, 76));
 
+        // Header section with avatar, username, and action buttons
         RoundedPanel headerCard = new RoundedPanel(24, Color.WHITE);
         headerCard.setLayout(new BorderLayout());
         headerCard.setBorder(new EmptyBorder(14, 24, 14, 24));
@@ -71,6 +73,7 @@ public class ProfilePanel extends JPanel {
         usernameLabel = new JLabel("Username");
         usernameLabel.setFont(new Font("SansSerif", Font.BOLD, 19));
 
+        // Button to navigate back to the viewer's own profile
         backToMyProfileBtn = new JButton("← My Profile");
         backToMyProfileBtn.setFont(new Font("SansSerif", Font.BOLD, 12));
         backToMyProfileBtn.setFocusPainted(false);
@@ -345,50 +348,6 @@ public class ProfilePanel extends JPanel {
         SettingsDialog dialog = new SettingsDialog(mainFrame);
         dialog.setVisible(true);
     }
-
-    // private JPanel createSidebar() {
-    //     JPanel sidebar = new JPanel();
-    //     sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
-    //     sidebar.setBackground(Color.WHITE);
-    //     sidebar.setPreferredSize(new Dimension(72, 0));
-
-    //     JButton homeBtn = createSidebarButton("🏠", false);
-    //     homeBtn.addActionListener(e -> {
-    //         if (mainFrame != null) mainFrame.showScreen(MainFrame.DASHBOARD);
-    //     });
-
-    //     JButton shopBtn = createSidebarButton("🚪", false);
-    //     shopBtn.addActionListener(e -> {
-    //         if (mainFrame != null) mainFrame.showScreen(MainFrame.SHOP);
-    //     });
-
-    //     JButton profileBtn = createSidebarButton("👤", true);
-    //     profileBtn.addActionListener(e -> loadProfile(viewerEmail, viewerEmail));
-
-    //     sidebar.add(Box.createVerticalStrut(16));
-    //     sidebar.add(homeBtn);
-    //     sidebar.add(Box.createVerticalStrut(12));
-    //     sidebar.add(shopBtn);
-    //     sidebar.add(Box.createVerticalStrut(12));
-    //     sidebar.add(profileBtn);
-    //     sidebar.add(Box.createVerticalGlue());
-
-    //     return sidebar;
-    // }
-
-    // private JButton createSidebarButton(String icon, boolean active) {
-    //     JButton btn = new JButton(icon);
-    //     btn.setFont(new Font("SansSerif", Font.PLAIN, 26));
-    //     btn.setMaximumSize(new Dimension(72, 62));
-    //     btn.setPreferredSize(new Dimension(72, 62));
-    //     btn.setAlignmentX(Component.CENTER_ALIGNMENT);
-    //     btn.setFocusPainted(false);
-    //     btn.setBorderPainted(false);
-    //     btn.setOpaque(true);
-    //     btn.setBackground(active ? SKY_BLUE : Color.WHITE);
-    //     btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-    //     return btn;
-    // }
 
     private JPanel createBadgeItem(String name, boolean unlocked) {
         JPanel item = new JPanel();

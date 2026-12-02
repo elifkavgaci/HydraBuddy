@@ -14,6 +14,11 @@ import java.awt.event.FocusEvent;
 import java.util.List;
 import java.util.function.Consumer;
 
+/**
+ * A dialog for adding friends to the user's friend list.
+ * 
+ */
+
 public class AddFriendDialog extends JDialog {
     private static final Color PINK_BTN = new Color(255, 155, 155);
     private static final Color PURPLE_BTN = new Color(155, 155, 255);

@@ -33,6 +33,7 @@ public class MainFrame extends JFrame {
         setSize(1000, 700);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
+        setExtendedState(JFrame.MAXIMIZED_BOTH);
         SocialDAO socialDAO = new SocialDAO();
 
 
@@ -79,6 +80,7 @@ public class MainFrame extends JFrame {
     repaint();
 }
 
+// getters and setters for currentUser
     public User getCurrentUser() {
         return currentUser;
     }
@@ -114,6 +116,7 @@ public class MainFrame extends JFrame {
         }
     }
 
+    // creates the sidebar with navigation buttons
     private JPanel createSidebar() {
         JPanel sidebar = new JPanel();
         sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));

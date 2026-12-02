@@ -446,6 +446,8 @@ public class HomePanel extends JPanel {
                     "Calendar error", JOptionPane.ERROR_MESSAGE);
         }
     }
+
+    //updates the character panel with the avatar from the shop panel
     public void updateAvatarFromShop(ShopPanel shopPanel) {
     character.removeAll();
     character.add(shopPanel.getCharacterCanvas(), BorderLayout.CENTER);

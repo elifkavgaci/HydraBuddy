@@ -10,6 +10,10 @@ import java.awt.event.ActionListener;
 import javax.mail.MessagingException;
 import javax.swing.*;
 
+/**
+ * A panel for creating a new user account.
+ * CreateAccountPanel
+ */
 
 public class CreateAccountPanel extends JPanel {
     private static final int DESIGN_WIDTH = 1000;
@@ -98,6 +102,7 @@ public class CreateAccountPanel extends JPanel {
         createAccPanel.setVisible(true);
         verifyPanel.setVisible(false);
 
+        //add action listeners for the buttons
         createButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -116,9 +121,6 @@ public class CreateAccountPanel extends JPanel {
                     return;
                 }
 
-                //TODOS!!: also check if this email is already registered or the username is already in use. if not send 4 
-                // digit code to the email. DONT CREATE NEW USER YET
-
                 if (userDAO.isUserExists(email, username)) {
                     JOptionPane.showMessageDialog(CreateAccountPanel.this, "This email or username is already in use!");
                     return;
@@ -132,7 +134,6 @@ public class CreateAccountPanel extends JPanel {
                 try {
                     EmailService.sendVerificationCode(email, expectedCode);
                 } catch (MessagingException e1) {
-                    // TODO Auto-generated catch block
                     e1.printStackTrace();
                 }
 
@@ -157,6 +158,7 @@ public class CreateAccountPanel extends JPanel {
                     User newUser = userDAO.loginUser(pendingEmail, pendingPassword);
                     mainFrame.setCurrentUser(newUser);
                     mainFrame.showScreen(MainFrame.TEST);
+                    resetPanel();
                 }
                //mainFrame.showPanel(test)
             }
@@ -165,6 +167,7 @@ public class CreateAccountPanel extends JPanel {
 
     }
 
+    // layout the components based on the current size of the panel
     @Override
     public void doLayout() {
         createAccPanel.setBounds(0, 0, getWidth(), getHeight());
@@ -179,6 +182,7 @@ public class CreateAccountPanel extends JPanel {
         setScaledBounds(verifyButton, 610, 410, 150, 55);
     }
 
+    // helper method to set the bounds of a component based on the current size of the panel
     private void setScaledBounds(Component component, int x, int y, int width, int height) {
         double scaleX = getWidth() / (double) DESIGN_WIDTH;
         double scaleY = getHeight() / (double) DESIGN_HEIGHT;
@@ -196,4 +200,21 @@ public class CreateAccountPanel extends JPanel {
         g.drawImage(background, 0, 0, getWidth(), getHeight(), this);
     }
 
+    private void resetPanel() {
+        emailField.setText("");
+        usernameField.setText("");
+        passwordField.setText("");
+        confirmPassworField.setText("");
+        codeVerify.setText("");
+
+        expectedCode = null;
+        pendingEmail = null;
+        pendingUsername = null;
+        pendingPassword = null;
+
+        verifyPanel.setVisible(false);
+        createAccPanel.setVisible(true);
+        background = createIcon.getImage();
+        repaint();
+    }
 }
