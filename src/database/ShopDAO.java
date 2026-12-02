@@ -5,9 +5,12 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+//database for the attributes on shop panel
 
 public class ShopDAO {
+    //almost all of the methods on this class just uses database to get users information.
     
+    //search by columns on database
     public ArrayList<String> getOwnedItems(String userEmail) throws SQLException {
         ArrayList<String> ownedItems = new ArrayList<>();
         String sql = "SELECT item_name FROM user_items WHERE user_email = ?";
@@ -26,6 +29,7 @@ public class ShopDAO {
         conn.close();
         return ownedItems;
     }
+
 
     public boolean purchaseItem(String userEmail, String itemName, String itemType, int price) throws SQLException {
         String deductCoinsSql = "UPDATE users SET coins = coins - ? WHERE email = ? AND coins >= ?";
@@ -145,6 +149,7 @@ public class ShopDAO {
         PreparedStatement stmt = conn.prepareStatement(sql);
         stmt.setString(1, userEmail);
         ResultSet rs = stmt.executeQuery();
+
 
         int balance = 0;
         if (rs.next()) balance = rs.getInt("coins");

@@ -5,19 +5,14 @@ import java.io.File;
 import javax.swing.*;
 
 public class Theme {
+    //this clas is for keeping all the colors and fonts in one class so everyone can use the same ones. for consistent
     public static final Color SKY_BLUE = new Color(135, 198, 238);
     public static final Color CREAM_BG = new Color(250, 247, 240);
     public static final Color CARD_WHITE= Color.WHITE;
 
     public static final Color TITLE_BLUE= new Color(36, 56, 210);
-    public static final Color ACCENT_BLUE    = new Color(46, 134, 255);
+    public static final Color ACCENT_BLUE = new Color(46, 134, 255);
     public static final Color RANK_GREEN     = new Color(34, 139, 34);
-
-    public static final Color BTN_GREEN = new Color(149, 201, 149);
-    public static final Color BTN_PURPLE = new Color(155, 155, 255);
-    public static final Color BTN_PINK       = new Color(255, 155, 155);
-    public static final Color BTN_CLOSE_RED  = new Color(255, 95, 120);
-    public static final Color BTN_DISABLED   = new Color(210, 210, 210);
 
     public static final Color BADGE_UNLOCKED = new Color(255, 244, 180);
     public static final Color BADGE_LOCKED   = new Color(185, 185, 185);
@@ -49,9 +44,9 @@ public class Theme {
         return regularFont.deriveFont(size);
     }
 
+
     public static void applyGlobalDefaults() {
         Font defaultRegular = regular(14f);
-
         UIManager.put("Label.font", defaultRegular);
         UIManager.put("TextField.font", defaultRegular);
         UIManager.put("PasswordField.font", defaultRegular);

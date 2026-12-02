@@ -7,20 +7,20 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
-
 import model.*;
 
+//database for the actions on home panel attributs
 public class DatabaseManagerHome {
     @FunctionalInterface
     public interface ConnectionFactory {
         Connection open() throws SQLException;
     }
-
     private final ConnectionFactory connections;
 
     public DatabaseManagerHome(ConnectionFactory connections) {
         this.connections = Objects.requireNonNull(connections);
     }
+
 
     public void addDrinkRecord(String username, DrinkRecord record) throws SQLException {
         String ensureDay = """
@@ -32,8 +32,10 @@ public class DatabaseManagerHome {
             VALUES (?, ?, ?, ?, ?)
             """;
         String email = null;
-        try (Connection connection = connections.open()) {
+
+        try (Connection connection =connections.open()) {
             connection.setAutoCommit(false);
+
             try (PreparedStatement day = connection.prepareStatement(ensureDay);
                  PreparedStatement drink = connection.prepareStatement(insert)) {
                 email = findEmail(connection, username);
@@ -63,17 +65,21 @@ public class DatabaseManagerHome {
         }
     }
 
+
     public int getDailyTotalMl(String username, LocalDate date, Beverage beverage) throws SQLException {
         String sql = """
             SELECT COALESCE(SUM(amount_ml), 0) FROM drink_records
             WHERE user_email = ? AND record_date = ? AND beverage_name = ?
             """;
-        try (Connection connection = connections.open();
+        try (Connection connection =connections.open();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, findEmail(connection, username));
+
             statement.setString(2, date.toString());
             statement.setString(3, beverage.getName());
+
             try (ResultSet rows = statement.executeQuery()) {
+                
                 rows.next();
                 return rows.getInt(1);
             }
