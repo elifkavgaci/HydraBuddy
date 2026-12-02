@@ -122,7 +122,7 @@ public class MainFrame extends JFrame {
 
 
         JButton homeBtn = new JButton("🏠");
-        homeBtn.setFont(Theme.regular(26f));
+        homeBtn.setFont(new Font("SansSerif", Font.PLAIN, 24));
         homeBtn.setMaximumSize(new Dimension(Theme.SIDEBAR_WIDTH, 62));
         homeBtn.setPreferredSize(new Dimension(Theme.SIDEBAR_WIDTH, 62));
         homeBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -132,7 +132,7 @@ public class MainFrame extends JFrame {
         homeBtn.setBackground(Theme.CARD_WHITE);
 
         JButton shopBtn = new JButton("🚪");
-        shopBtn.setFont(Theme.regular(26f));
+        shopBtn.setFont(new Font("SansSerif", Font.PLAIN, 24));
         shopBtn.setMaximumSize(new Dimension(Theme.SIDEBAR_WIDTH, 62));
         shopBtn.setPreferredSize(new Dimension(Theme.SIDEBAR_WIDTH, 62));
         shopBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -142,7 +142,7 @@ public class MainFrame extends JFrame {
         shopBtn.setBackground(Theme.CARD_WHITE);
 
         JButton profileBtn = new JButton("👤");
-        profileBtn.setFont(Theme.regular(26f));
+        profileBtn.setFont(new Font("SansSerif", Font.PLAIN, 24));
         profileBtn.setMaximumSize(new Dimension(Theme.SIDEBAR_WIDTH, 62));
         profileBtn.setPreferredSize(new Dimension(Theme.SIDEBAR_WIDTH, 62));
         profileBtn.setAlignmentX(Component.CENTER_ALIGNMENT);

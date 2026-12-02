@@ -35,7 +35,7 @@ public class Theme {
 
     static {
         try {
-            regularFont = Font.createFont(Font.TRUETYPE_FONT, new File("BalooBhai-Regular.ttf"));
+            regularFont = Font.createFont(Font.TRUETYPE_FONT, new File("src/ui/BalooBhai-Regular.ttf"));
 
             GraphicsEnvironment ge = GraphicsEnvironment.getLocalGraphicsEnvironment();
             ge.registerFont(regularFont);
