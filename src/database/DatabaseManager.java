@@ -15,6 +15,7 @@ public class DatabaseManager {
         return DriverManager.getConnection(DB_URL);
     }
 
+    //creating database table (columns rows etc)
     public static void initializeDatabase() {
         String[] tables = {
             """
@@ -109,26 +110,28 @@ public class DatabaseManager {
             """
         };
 
-        try (Connection conn = getConnection();
+        try (Connection conn =getConnection();
              Statement stmt = conn.createStatement()) {
             stmt.execute("PRAGMA foreign_keys = ON;");
             for (String sql : tables) {
                 stmt.execute(sql);
             }
-            System.out.println("Database initialized successfully.");
+            System.out.println("Database initialization is successfull.");
         } catch (SQLException e) {
             System.err.println("Database initialization failed: " + e.getMessage());
             e.printStackTrace();
         }
     }
 
+    //
     public static void giveCoin(String email, int amount) {
         String sql = "UPDATE users SET coins = coins + ? WHERE email = ?";
         try (Connection conn = getConnection();
             PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, amount);
-            ps.setString(2, email);
+            ps.setString(2,email);
             ps.executeUpdate();
+
         } catch (SQLException e) {
             e.printStackTrace();
         }
@@ -148,12 +151,13 @@ public class DatabaseManager {
         }
     }
 
+    //if its needed, find user via their email from database
     public static User findUserByEmail(String email) {
     if (email == null || email.isBlank()) return null;
 
     String sql = "SELECT username, email, password_hash, coins FROM users WHERE email = ?";
-    try (Connection conn = getConnection();
-         PreparedStatement ps = conn.prepareStatement(sql)) {
+    try (Connection conn =getConnection();
+         PreparedStatement ps= conn.prepareStatement(sql)) {
         ps.setString(1, email);
 
         try (ResultSet rs = ps.executeQuery()) {
@@ -166,9 +170,9 @@ public class DatabaseManager {
 
                 
                 int dbCoins = rs.getInt("coins");
+
                 int currentCoins = user.getBalance().getBalance();
                 user.getBalance().addCoins(dbCoins - currentCoins);
-
                 return user;
             }
         }
