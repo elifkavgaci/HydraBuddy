@@ -299,7 +299,7 @@ protected void paintComponent(Graphics g) {
 
         ArrayList<Accessory> headItems = new ArrayList<>();
         headItems.add(new Accessory("Top Hat", "src/ui/images/tophat.png", 15, "HEAD"));
-        headItems.add(new Accessory("Crown", "src/ui/images/crown.png", 35, "HEAD"));
+        headItems.add(new Accessory("Wizard hat", "src/ui/images/wizardHat.png", 35, "HEAD"));
 
         ArrayList<Accessory> lowerItems = new ArrayList<>();
         lowerItems.add(new Accessory("Red Tie", "src/ui/images/tie.png", 10, "LOWER"));
